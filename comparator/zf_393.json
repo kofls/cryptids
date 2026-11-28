@@ -7,7 +7,9 @@
     "ConjectureMachines.Zf380.Semantics.halts_candidate_iff_zfInconsistent",
     "ConjectureMachines.Zf380.Semantics.not_halts_candidate",
     "ConjectureMachines.Zf379.Semantics.halts_candidate_iff_zfInconsistent",
-    "ConjectureMachines.Zf379.Semantics.not_halts_candidate"
+    "ConjectureMachines.Zf379.Semantics.not_halts_candidate",
+    "ConjectureMachines.Zf376.Semantics.halts_candidate_iff_zfInconsistent",
+    "ConjectureMachines.Zf376.Semantics.not_halts_candidate"
   ],
   "permitted_axioms": [
     "propext",

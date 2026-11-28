@@ -221,6 +221,20 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "zf_376",
+        "instance": "zf_379",
+        "path": "artifacts/zf_376",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf376",
+        "proof_path": "Cryptids/Zf376.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 376,
+        "baseline_states": 379,
+        "machine_sha256": (
+            "c9b0814a5bcda1469304af244f2816d992f3f73b0de263cfbbe087d3e1db17bf"
+        ),
+    },
+    {
         "id": "riemann_104",
         "instance": "riemann_120",
         "path": "artifacts/riemann_104",
@@ -861,6 +875,81 @@ def verify_zf_379_simulation(
   assert common >= 30, f"Too few ZF 379 canonical root dispatches: {common}"
   for i in range(common):
     assert seq_r[i] == seq_c[i], f"ZF 379 root state {i} mismatch"
+  return {
+      "steps_verified": steps,
+      "boot_steps_ref": boot_r,
+      "boot_steps_cand": boot_c,
+      "root_dispatches_verified": common,
+      "visited_states_ref": vis_r,
+      "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_376_simulation(
+    ref_379: Machine, cand_376: Machine, steps: int
+) -> dict[str, object]:
+  """Verifies Cryptids/Zf376.lean and simulates zf_379 vs zf_376 across canonical root dispatches."""
+  assert ref_379.states == 379 and cand_376.states == 376
+  proof_text = (ROOT / "Cryptids/Zf376.lean").read_text(encoding="utf-8")
+  assert (
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference"
+      in proof_text
+  )
+
+  def extract_canonical(
+      tape: dict[int, int], head: int
+  ) -> tuple[str, tuple[int, ...], int] | None:
+    if not tape or min(tape) != head - 1:
+      return None
+    hi = max(tape)
+    bits = "".join("1" if tape.get(i, 0) else "0" for i in range(head, hi + 1))
+    k = bits.rfind("00")
+    if k < 0:
+      return None
+    slot_bits = bits[: k + 2]
+    reg_blocks = (bits[k + 2 :] + "0").split("0")[:-1]
+    if any(len(b) == 0 for b in reg_blocks) or len(reg_blocks) < 12:
+      return None
+    regs = tuple(len(b) - 1 for b in reg_blocks[-11:])
+    return (slot_bits.rstrip("0"), regs, len(slot_bits))
+
+  def collect_root_regs(
+      m: Machine, main0: int
+  ) -> tuple[int, list[tuple[int, ...]], int]:
+    tape: dict[int, int] = {}
+    head = 0
+    q = 0
+    visited = {0}
+    first_boot_step: int | None = None
+    seq: list[tuple[int, ...]] = []
+    for step in range(1, steps + 1):
+      tr = m.table[q][tape.get(head, 0)]
+      assert tr is not None and tr.next_state is not None
+      if tr.write == 0:
+        tape.pop(head, None)
+      else:
+        tape[head] = 1
+      head += tr.direction
+      q = tr.next_state
+      visited.add(q)
+      if q == main0:
+        canon = extract_canonical(tape, head)
+        if canon is not None:
+          ip, regs, slot = canon
+          if first_boot_step is None:
+            first_boot_step = step
+            assert ip == "" and regs == (0,) * 11 and slot == 20
+          seq.append(regs)
+    assert first_boot_step is not None
+    return first_boot_step, seq, len(visited)
+
+  boot_r, seq_r, vis_r = collect_root_regs(ref_379, 96)
+  boot_c, seq_c, vis_c = collect_root_regs(cand_376, 375)
+  assert boot_r == 2_293 and boot_c == 2_291
+  common = min(len(seq_r), len(seq_c))
+  assert common >= 30, f"Too few ZF 376 canonical root dispatches: {common}"
+  for i in range(common):
+    assert seq_r[i] == seq_c[i], f"ZF 376 root register state {i} mismatch"
   return {
       "steps_verified": steps,
       "boot_steps_ref": boot_r,
@@ -2014,6 +2103,18 @@ def run_verification(
         " boot at t=2,293 (`state 96`) +"
         f" {zf379_sim['root_dispatches_verified']} canonical root dispatches"
         " match zf_380 1-to-1"
+    )
+
+  zf376_sim = verify_zf_376_simulation(
+      cand_machines["zf_379"], cand_machines["zf_376"], steps
+  )
+  report["simulations"]["zf_376"] = zf376_sim
+  if verbose:
+    print(
+        f"[PASS] ZF 376 simulation ({steps:,} steps):"
+        " boot at t=2,291 (`state 375`) +"
+        f" {zf376_sim['root_dispatches_verified']} canonical root dispatches"
+        " match zf_379 1-to-1"
     )
 
   riemann_sim = verify_riemann_104_simulation(

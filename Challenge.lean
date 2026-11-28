@@ -326,6 +326,9 @@ namespace Machines
 /-- Rows of `zf379`. -/ def zf379Rows : List (List (Option (Fin 2 × Dir × Fin 379))) :=
   load_machine_rows% "artifacts/zf_379/machine.txt"
 /-- 379-state ZF candidate. -/ def zf379 : Machine 379 2 := Machine.ofRows zf379Rows
+/-- Rows of `zf376`. -/ def zf376Rows : List (List (Option (Fin 2 × Dir × Fin 376))) :=
+  load_machine_rows% "artifacts/zf_376/machine.txt"
+/-- 376-state ZF candidate. -/ def zf376 : Machine 376 2 := Machine.ofRows zf376Rows
 /-- Rows of `riemann744`. -/ def riemann744Rows : List (List (Option (Fin 2 × Dir × Fin 744))) :=
   load_machine_rows% "baselines/tables/riemann_744.txt"
 /-- 744-state RH baseline. -/ def riemann744 : Machine 744 2 := Machine.ofRows riemann744Rows
@@ -946,6 +949,19 @@ theorem halts_candidate_iff_zfInconsistent : Halts candidate ↔ ZFInconsistent 
 theorem not_halts_candidate : ¬ Halts candidate := by sorry
 end Semantics
 end Zf379
+
+namespace Zf376
+/-- 379-state ZF consistency reference machine (`zf_379`). -/
+abbrev reference : BundledMachine 2 := Machines.zf379.bundle
+/-- 376-state ZF consistency candidate machine (`zf_376`). -/
+abbrev candidate : BundledMachine 2 := Machines.zf376.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_zfInconsistent : Halts candidate ↔ ZFInconsistent := by sorry
+theorem not_halts_candidate : ¬ Halts candidate := by sorry
+end Semantics
+end Zf376
 
 namespace Semantics.Zf
 theorem zfProvable_sound_zfSet (φ : ZFFormula) (h : ZFProvable φ.code)

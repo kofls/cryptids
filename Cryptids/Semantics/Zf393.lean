@@ -6,14 +6,16 @@ module
 
 public import Cryptids.Zf380
 public import Cryptids.Zf379
+public import Cryptids.Zf376
 public import Cryptids.Semantics.Zf393.Backend
 public import Cryptids.Semantics.Zf393.Program
 
 /-!
-# End-to-End Semantics of `zf_393` and `zf_380` (`Cryptids.Semantics.Zf393`)
+# End-to-End Semantics of `zf_393`, `zf_380`, `zf_379`, and `zf_376` (`Cryptids.Semantics.Zf393`)
 
 Combines:
-1. [`Cryptids.Zf393`](./../Zf393.lean), [`Cryptids.Zf380`](./../Zf380.lean), and
+1. [`Cryptids.Zf393`](./../Zf393.lean), [`Cryptids.Zf380`](./../Zf380.lean),
+   [`Cryptids.Zf379`](./../Zf379.lean), [`Cryptids.Zf376`](./../Zf376.lean), and
    [`Cryptids.Semantics.Zf393.Backend`](./Zf393/Backend.lean): the 39,773-step bootstrap,
    moving `00` register-selection invariant, self-cleaning register gadgets, and exact simulation
    equivalence `ConjectureMachines.Halts zf393 ↔ Zf393RegHalts`; and
@@ -22,11 +24,12 @@ Combines:
    `zf393MainStep` against O'Rear's `ZFProvable` (`Zf393RegHalts ↔ ZFInconsistent`).
 
 Together with `Cryptids.Semantics.Zf.not_zfInconsistent` (soundness of `ZFProvable` in Mathlib's
-`ZFSet.{0}`) and `ConjectureMachines.Zf380.candidate_equivalent`, this establishes:
+`ZFSet.{0}`), `ConjectureMachines.Zf380.candidate_equivalent`,
+`ConjectureMachines.Zf379.candidate_equivalent`, and
+`ConjectureMachines.Zf376.candidate_equivalent`, this establishes:
 - `halts_zf393_iff_zfInconsistent : ConjectureMachines.Halts zf393 ↔ ZFInconsistent`
 - `not_halts_zf393 : ¬ ConjectureMachines.Halts zf393`
-- `halts_candidate_iff_zfInconsistent : Halts ConjectureMachines.Zf380.candidate ↔ ZFInconsistent`
-- `not_halts_candidate : ¬ Halts ConjectureMachines.Zf380.candidate`.
+- `halts_candidate_iff_zfInconsistent` and `not_halts_candidate` for `Zf380`, `Zf379`, and `Zf376`.
 -/
 
 @[expose] public section
@@ -87,5 +90,24 @@ theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf379.candidate := by
   exact not_zfInconsistent
 
 end ConjectureMachines.Zf379.Semantics
+
+namespace ConjectureMachines.Zf376.Semantics
+
+open ConjectureMachines ConjectureMachines.Semantics.Zf
+
+/-- The 376-state record machine `zf_376` (`ConjectureMachines.Zf376.candidate`) halts on the
+blank tape if and only if O'Rear's `zf2.nql` Hilbert system proves `v₀ ∈ v₀` (`ZFInconsistent`). -/
+theorem halts_candidate_iff_zfInconsistent :
+    Halts ConjectureMachines.Zf376.candidate ↔ ZFInconsistent :=
+  ConjectureMachines.Zf376.candidate_equivalent.trans
+    ConjectureMachines.Zf379.Semantics.halts_candidate_iff_zfInconsistent
+
+/-- Since `ZFProvable` is sound in Mathlib's `ZFSet.{0}` (`not_zfInconsistent`), the 376-state
+record machine `zf_376` (`ConjectureMachines.Zf376.candidate`) never halts on the blank tape. -/
+theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf376.candidate := by
+  rw [halts_candidate_iff_zfInconsistent]
+  exact not_zfInconsistent
+
+end ConjectureMachines.Zf376.Semantics
 
 end
