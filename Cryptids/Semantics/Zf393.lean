@@ -10,17 +10,18 @@ public import Cryptids.Zf376
 public import Cryptids.Zf364
 public import Cryptids.Zf359
 public import Cryptids.Zf341
+public import Cryptids.Zf335
 public import Cryptids.Semantics.Zf393.Backend
 public import Cryptids.Semantics.Zf393.Program
 
 /-!
-# End-to-End Semantics of `zf_393`, `zf_380`, `zf_379`, `zf_376`, `zf_364`, `zf_359`, and `zf_341`
+# End-to-End Semantics of `zf_393` through `zf_335`
 
 Combines:
 1. [`Cryptids.Zf393`](./../Zf393.lean), [`Cryptids.Zf380`](./../Zf380.lean),
    [`Cryptids.Zf379`](./../Zf379.lean), [`Cryptids.Zf376`](./../Zf376.lean),
    [`Cryptids.Zf364`](./../Zf364.lean), [`Cryptids.Zf359`](./../Zf359.lean),
-   [`Cryptids.Zf341`](./../Zf341.lean), and
+   [`Cryptids.Zf341`](./../Zf341.lean), [`Cryptids.Zf335`](./../Zf335.lean), and
    [`Cryptids.Semantics.Zf393.Backend`](./Zf393/Backend.lean): the 39,773-step bootstrap,
    moving `00` register-selection invariant, self-cleaning register gadgets, and exact simulation
    equivalence `ConjectureMachines.Halts zf393 ↔ Zf393RegHalts`; and
@@ -175,5 +176,24 @@ theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf341.candidate := by
   exact not_zfInconsistent
 
 end ConjectureMachines.Zf341.Semantics
+
+namespace ConjectureMachines.Zf335.Semantics
+
+open ConjectureMachines ConjectureMachines.Semantics.Zf
+
+/-- The 335-state record machine `zf_335` (`ConjectureMachines.Zf335.candidate`) halts on the
+blank tape if and only if O'Rear's `zf2.nql` Hilbert system proves `v₀ ∈ v₀` (`ZFInconsistent`). -/
+theorem halts_candidate_iff_zfInconsistent :
+    Halts ConjectureMachines.Zf335.candidate ↔ ZFInconsistent :=
+  ConjectureMachines.Zf335.candidate_equivalent.trans
+    ConjectureMachines.Zf341.Semantics.halts_candidate_iff_zfInconsistent
+
+/-- Since `ZFProvable` is sound in Mathlib's `ZFSet.{0}` (`not_zfInconsistent`), the 335-state
+record machine `zf_335` (`ConjectureMachines.Zf335.candidate`) never halts on the blank tape. -/
+theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf335.candidate := by
+  rw [halts_candidate_iff_zfInconsistent]
+  exact not_zfInconsistent
+
+end ConjectureMachines.Zf335.Semantics
 
 end
