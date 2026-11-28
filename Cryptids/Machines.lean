@@ -309,6 +309,9 @@ namespace Machines
 /-- Rows of `zf359`. -/ def zf359Rows : List (List (Option (Fin 2 × Dir × Fin 359))) :=
   load_machine_rows% "artifacts/zf_359/machine.txt"
 /-- 359-state ZF candidate. -/ def zf359 : Machine 359 2 := Machine.ofRows zf359Rows
+/-- Rows of `zf341`. -/ def zf341Rows : List (List (Option (Fin 2 × Dir × Fin 341))) :=
+  load_machine_rows% "artifacts/zf_341/machine.txt"
+/-- 341-state ZF candidate. -/ def zf341 : Machine 341 2 := Machine.ofRows zf341Rows
 /-- Rows of `riemann744`. -/ def riemann744Rows : List (List (Option (Fin 2 × Dir × Fin 744))) :=
   load_machine_rows% "baselines/tables/riemann_744.txt"
 /-- 744-state RH baseline. -/ def riemann744 : Machine 744 2 := Machine.ofRows riemann744Rows

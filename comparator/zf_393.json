@@ -13,7 +13,9 @@
     "ConjectureMachines.Zf364.Semantics.halts_candidate_iff_zfInconsistent",
     "ConjectureMachines.Zf364.Semantics.not_halts_candidate",
     "ConjectureMachines.Zf359.Semantics.halts_candidate_iff_zfInconsistent",
-    "ConjectureMachines.Zf359.Semantics.not_halts_candidate"
+    "ConjectureMachines.Zf359.Semantics.not_halts_candidate",
+    "ConjectureMachines.Zf341.Semantics.halts_candidate_iff_zfInconsistent",
+    "ConjectureMachines.Zf341.Semantics.not_halts_candidate"
   ],
   "permitted_axioms": [
     "propext",

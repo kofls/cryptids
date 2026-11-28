@@ -91,7 +91,8 @@ that:
 | [`zf_376.json`](./zf_376.json) | `Challenge` | `Cryptids.Zf376` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
 | [`zf_364.json`](./zf_364.json) | `Challenge` | `Cryptids.Zf364` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
 | [`zf_359.json`](./zf_359.json) | `Challenge` | `Cryptids.Zf359` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
-| [`zf_393.json`](./zf_393.json) | `Challenge` | `Cryptids.Semantics.Zf393` | `propext`, `Quot.sound`, `Classical.choice` | `halts_zf393_iff_zfInconsistent`, `not_halts_zf393`, `Zf380.Semantics.*`, `Zf379.Semantics.*`, `Zf376.Semantics.*`, `Zf364.Semantics.*`, `Zf359.Semantics.*` |
+| [`zf_341.json`](./zf_341.json) | `Challenge` | `Cryptids.Zf341` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
+| [`zf_393.json`](./zf_393.json) | `Challenge` | `Cryptids.Semantics.Zf393` | `propext`, `Quot.sound`, `Classical.choice` | `halts_zf393_iff_zfInconsistent`, `not_halts_zf393`, `Zf380.Semantics.*`, `Zf379.Semantics.*`, `Zf376.Semantics.*`, `Zf364.Semantics.*`, `Zf359.Semantics.*`, `Zf341.Semantics.*` |
 | [`zf_semantics.json`](./zf_semantics.json) | `Challenge` | `Cryptids.Semantics.Zf` | `propext`, `Quot.sound`, `Classical.choice` | `zfProvable_sound_zfSet`, `not_zfInconsistent`, `halts_zf432_iff_wadeZFInconsistent` |
 | [`riemann_104.json`](./riemann_104.json) | `Challenge` | `Cryptids.Riemann104` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
 | [`riemann_95_reduction.json`](./riemann_95_reduction.json) | `Challenge` | `Cryptids.Riemann95` | `propext`, `Quot.sound` | `candidate_fewer_states`, `candidate_equivalent` |
