@@ -207,6 +207,20 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "zf_379",
+        "instance": "zf_380",
+        "path": "artifacts/zf_379",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf379",
+        "proof_path": "Cryptids/Zf379.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 379,
+        "baseline_states": 380,
+        "machine_sha256": (
+            "cb2a831098872014455232ec5f1301e316f74a41cddd54ca3b07e12b7167bab5"
+        ),
+    },
+    {
         "id": "riemann_104",
         "instance": "riemann_120",
         "path": "artifacts/riemann_104",
@@ -754,6 +768,104 @@ def verify_zf_380_simulation(
       "boot_steps_ref": boot_r[0],
       "boot_steps_cand": boot_c[0],
       "checkpoints_verified": common,
+      "visited_states_ref": vis_r,
+      "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_379_simulation(
+    ref_380: Machine, cand_379: Machine, steps: int
+) -> dict[str, object]:
+  """Verifies Cryptids/Zf379.lean, the 373-state post-boot renaming bijection, and simulates zf_380 vs zf_379 across canonical root dispatches."""
+  assert ref_380.states == 380 and cand_379.states == 379
+  proof_text = (ROOT / "Cryptids/Zf379.lean").read_text(encoding="utf-8")
+  assert (
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference"
+      in proof_text
+  )
+
+  boot_380 = {0, 1, 2, 3, 4, 65, 66}
+
+  def sigma(q: int) -> int:
+    return q + 1 if q <= 64 else q - 1
+
+  for q in range(380):
+    if q in boot_380:
+      continue
+    sq = sigma(q)
+    for sym in (0, 1):
+      tr_r = ref_380.table[q][sym]
+      tr_c = cand_379.table[sq][sym]
+      if tr_r is None:
+        assert tr_c is None, f"zf_379 halt mismatch at ({q},{sym})"
+      else:
+        assert tr_r.next_state is not None and tr_r.next_state not in boot_380
+        assert tr_c is not None
+        assert (
+            tr_c.write == tr_r.write
+            and tr_c.direction == tr_r.direction
+            and tr_c.next_state == sigma(tr_r.next_state)
+        ), f"zf_379 post-boot transition mismatch at ({q},{sym})"
+
+  def extract_canonical(
+      tape: dict[int, int], head: int
+  ) -> tuple[str, tuple[int, ...], int] | None:
+    if not tape or min(tape) != head - 1:
+      return None
+    hi = max(tape)
+    bits = "".join("1" if tape.get(i, 0) else "0" for i in range(head, hi + 1))
+    k = bits.rfind("00")
+    if k < 0:
+      return None
+    slot_bits = bits[: k + 2]
+    reg_blocks = (bits[k + 2 :] + "0").split("0")[:-1]
+    if any(len(b) == 0 for b in reg_blocks) or len(reg_blocks) < 12:
+      return None
+    regs = tuple(len(b) - 1 for b in reg_blocks[-11:])
+    return (slot_bits.rstrip("0"), regs, len(slot_bits))
+
+  def collect_root_states(
+      m: Machine, main0: int
+  ) -> tuple[int, list[tuple[str, tuple[int, ...]]], int]:
+    tape: dict[int, int] = {}
+    head = 0
+    q = 0
+    visited = {0}
+    first_boot_step: int | None = None
+    seq: list[tuple[str, tuple[int, ...]]] = []
+    for step in range(1, steps + 1):
+      tr = m.table[q][tape.get(head, 0)]
+      assert tr is not None and tr.next_state is not None
+      if tr.write == 0:
+        tape.pop(head, None)
+      else:
+        tape[head] = 1
+      head += tr.direction
+      q = tr.next_state
+      visited.add(q)
+      if q == main0:
+        canon = extract_canonical(tape, head)
+        if canon is not None:
+          ip, regs, slot = canon
+          if first_boot_step is None:
+            first_boot_step = step
+            assert ip == "" and regs == (0,) * 11 and slot >= 19
+          seq.append((ip, regs))
+    assert first_boot_step is not None
+    return first_boot_step, seq, len(visited)
+
+  boot_r, seq_r, vis_r = collect_root_states(ref_380, 97)
+  boot_c, seq_c, vis_c = collect_root_states(cand_379, 96)
+  assert boot_r == 39_773 and boot_c == 2_293
+  common = min(len(seq_r), len(seq_c))
+  assert common >= 30, f"Too few ZF 379 canonical root dispatches: {common}"
+  for i in range(common):
+    assert seq_r[i] == seq_c[i], f"ZF 379 root state {i} mismatch"
+  return {
+      "steps_verified": steps,
+      "boot_steps_ref": boot_r,
+      "boot_steps_cand": boot_c,
+      "root_dispatches_verified": common,
       "visited_states_ref": vis_r,
       "visited_states_cand": vis_c,
   }
@@ -1890,6 +2002,18 @@ def run_verification(
         " boot tape identical at t=39,753 +"
         f" {zf_sim['checkpoints_verified']}/{zf_sim['checkpoints_verified']}"
         " post-boot checkpoints match 1-to-1"
+    )
+
+  zf379_sim = verify_zf_379_simulation(
+      cand_machines["zf_380"], cand_machines["zf_379"], steps
+  )
+  report["simulations"]["zf_379"] = zf379_sim
+  if verbose:
+    print(
+        f"[PASS] ZF 379 simulation ({steps:,} steps):"
+        " boot at t=2,293 (`state 96`) +"
+        f" {zf379_sim['root_dispatches_verified']} canonical root dispatches"
+        " match zf_380 1-to-1"
     )
 
   riemann_sim = verify_riemann_104_simulation(

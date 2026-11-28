@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Cryptids.Zf380
+public import Cryptids.Zf379
 public import Cryptids.Semantics.Zf393.Backend
 public import Cryptids.Semantics.Zf393.Program
 
@@ -67,5 +68,24 @@ theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf380.candidate := by
   exact not_zfInconsistent
 
 end ConjectureMachines.Zf380.Semantics
+
+namespace ConjectureMachines.Zf379.Semantics
+
+open ConjectureMachines ConjectureMachines.Semantics.Zf
+
+/-- The 379-state record machine `zf_379` (`ConjectureMachines.Zf379.candidate`) halts on the
+blank tape if and only if O'Rear's `zf2.nql` Hilbert system proves `v₀ ∈ v₀` (`ZFInconsistent`). -/
+theorem halts_candidate_iff_zfInconsistent :
+    Halts ConjectureMachines.Zf379.candidate ↔ ZFInconsistent :=
+  ConjectureMachines.Zf379.candidate_equivalent.trans
+    ConjectureMachines.Zf380.Semantics.halts_candidate_iff_zfInconsistent
+
+/-- Since `ZFProvable` is sound in Mathlib's `ZFSet.{0}` (`not_zfInconsistent`), the 379-state
+record machine `zf_379` (`ConjectureMachines.Zf379.candidate`) never halts on the blank tape. -/
+theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf379.candidate := by
+  rw [halts_candidate_iff_zfInconsistent]
+  exact not_zfInconsistent
+
+end ConjectureMachines.Zf379.Semantics
 
 end

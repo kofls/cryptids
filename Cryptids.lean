@@ -11,6 +11,8 @@ public import Cryptids.Riemann104
 public import Cryptids.Riemann95
 public import Cryptids.Riemann120
 public import Cryptids.Zf380
+public import Cryptids.ZfRootEntry
+public import Cryptids.Zf379
 public import Cryptids.Zf393
 public import Cryptids.Semantics.Goldbach
 public import Cryptids.Semantics.PA
