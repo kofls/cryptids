@@ -291,6 +291,20 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "zf_327",
+        "instance": "zf_335",
+        "path": "artifacts/zf_327",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf327",
+        "proof_path": "Cryptids/Zf327.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 327,
+        "baseline_states": 335,
+        "machine_sha256": (
+            "35a604d0722644a3fbac15a83ca132354345fbf01cb0ae0b43f4b5d7aaa76b3f"
+        ),
+    },
+    {
         "id": "riemann_104",
         "instance": "riemann_120",
         "path": "artifacts/riemann_104",
@@ -1308,6 +1322,82 @@ def verify_zf_335_simulation(
   assert common >= 20, f"Too few ZF 335 clean root milestones: {common}"
   for i in range(common):
     assert seq_r[i] == seq_c[i], f"ZF 335 clean root milestone {i} mismatch"
+  return {
+      "steps_verified": steps,
+      "boot_steps_ref": boot_r,
+      "boot_steps_cand": boot_c,
+      "clean_milestones_verified": common,
+      "visited_states_ref": vis_r,
+      "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_327_simulation(
+    ref_335: Machine, cand_327: Machine, steps: int
+) -> dict[str, object]:
+  """Verifies Cryptids/Zf327.lean and simulates zf_335 vs zf_327 across clean canonical root milestones."""
+  assert ref_335.states == 335 and cand_327.states == 327
+  proof_text = (ROOT / "Cryptids/Zf327.lean").read_text(encoding="utf-8")
+  assert (
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference"
+      in proof_text
+  )
+
+  def extract_canonical(
+      tape: dict[int, int], head: int
+  ) -> tuple[str, tuple[int, ...], int] | None:
+    if not tape or min(tape) != head - 1:
+      return None
+    hi = max(tape)
+    bits = "".join("1" if tape.get(i, 0) else "0" for i in range(head, hi + 1))
+    k = bits.rfind("00")
+    if k < 0:
+      return None
+    slot_bits = bits[: k + 2]
+    reg_blocks = (bits[k + 2 :] + "0").split("0")[:-1]
+    if any(len(b) == 0 for b in reg_blocks) or len(reg_blocks) < 12:
+      return None
+    regs = tuple(len(b) - 1 for b in reg_blocks[-11:])
+    return (slot_bits.rstrip("0"), regs, len(slot_bits))
+
+  def collect_root_regs(
+      m: Machine, main0: int
+  ) -> tuple[int, list[tuple[int, ...]], int]:
+    tape: dict[int, int] = {}
+    head = 0
+    q = 0
+    visited = {0}
+    first_boot_step: int | None = None
+    seq: list[tuple[int, ...]] = []
+    for step in range(1, steps + 1):
+      tr = m.table[q][tape.get(head, 0)]
+      assert tr is not None and tr.next_state is not None
+      if tr.write == 0:
+        tape.pop(head, None)
+      else:
+        tape[head] = 1
+      head += tr.direction
+      q = tr.next_state
+      visited.add(q)
+      if q == main0:
+        canon = extract_canonical(tape, head)
+        if canon is not None:
+          ip, regs, slot = canon
+          if first_boot_step is None:
+            first_boot_step = step
+            assert ip == "" and regs == (0,) * 11 and slot == 20
+          if regs[:3] == (0, 0, 0):
+            seq.append(regs)
+    assert first_boot_step is not None
+    return first_boot_step, seq, len(visited)
+
+  boot_r, seq_r, vis_r = collect_root_regs(ref_335, 334)
+  boot_c, seq_c, vis_c = collect_root_regs(cand_327, 326)
+  assert boot_r == 2_291 and boot_c == 2_291
+  common = min(len(seq_r), len(seq_c))
+  assert common >= 20, f"Too few ZF 327 clean root milestones: {common}"
+  for i in range(common):
+    assert seq_r[i] == seq_c[i], f"ZF 327 clean root milestone {i} mismatch"
   return {
       "steps_verified": steps,
       "boot_steps_ref": boot_r,
@@ -2521,6 +2611,18 @@ def run_verification(
         " boot at t=2,291 (`state 334`) +"
         f" {zf335_sim['clean_milestones_verified']} clean root milestones"
         " match zf_341 1-to-1"
+    )
+
+  zf327_sim = verify_zf_327_simulation(
+      cand_machines["zf_335"], cand_machines["zf_327"], steps
+  )
+  report["simulations"]["zf_327"] = zf327_sim
+  if verbose:
+    print(
+        f"[PASS] ZF 327 simulation ({steps:,} steps):"
+        " boot at t=2,291 (`state 326`) +"
+        f" {zf327_sim['clean_milestones_verified']} clean root milestones"
+        " match zf_335 1-to-1"
     )
 
   riemann_sim = verify_riemann_104_simulation(

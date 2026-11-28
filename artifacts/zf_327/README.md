@@ -1,0 +1,22 @@
+# ZF Set Theory Consistency Machine (`335 -> 327` States)
+
+* **Domain:** `zf` (2-symbol deterministic Turing machine halting if and only if Zermelo-Fraenkel set theory is inconsistent, reducing [`artifacts/zf_335/machine.txt`](../zf_335/machine.txt), [`artifacts/zf_341/machine.txt`](../zf_341/machine.txt), [`artifacts/zf_359/machine.txt`](../zf_359/machine.txt), [`artifacts/zf_364/machine.txt`](../zf_364/machine.txt), [`artifacts/zf_376/machine.txt`](../zf_376/machine.txt), [`artifacts/zf_379/machine.txt`](../zf_379/machine.txt), [`artifacts/zf_380/machine.txt`](../zf_380/machine.txt), and Andrew Wade's 393-state machine [`baselines/tables/zf_393.txt`](../../baselines/tables/zf_393.txt))
+* **State Reduction:** `335 -> 327` states (`-8` states over `zf_335`, `-53` states over `zf_380`, `-66` states / `-16.79%` over `zf_393`; reducing `668` non-halting transitions to `652` non-halting transitions)
+* **Bootstrap & Runtime:** `2,291`-step bootstrap to `main().0` (`17.4x` faster than `zf_380`'s `39,773`-step bootstrap) with a `17`-block prefix (`1 :: replicate 16 0`) and maximum register-slot requirement `56` (reached at abstract step `61`)
+* **Machine SHA-256:** `35a604d0722644a3fbac15a83ca132354345fbf01cb0ae0b43f4b5d7aaa76b3f` ([`machine.txt`](machine.txt))
+* **Formal Equivalence Proof:** [`Cryptids/Zf327.lean`](../../Cryptids/Zf327.lean) & [`Cryptids/Zf354.lean`](../../Cryptids/Zf354.lean) (Lean 4 kernel, zero axioms `[]` for `candidate_fewer_states`, constructive axioms `{propext, Quot.sound}` for `candidate_equivalent` and `Semantics.halts_candidate_iff_zfInconsistent`)
+
+## Mathematical Mechanism
+
+`zf_327` factors through an intermediate 354-state 10-register machine `Zf354.zf354` (`393 -> 354 -> 327`) combining ten register-level algebraic reductions with unified SLP call-tree compression and local tape-bounce merging:
+
+1. **Ten Register-Level Algebraic Reductions (`393 -> 354` intermediate machine `Zf354`):**
+   - **Eight reductions inherited from `Zf361`:** six reductions from `Zf367` (`cons()`, `select()`, `S_sc1`, eliminating `6.break.2` and `6.continue.3`, header clear reordering), `if_eq` operand swap in `B6a`, and moving `GEN`/`DET` to the tail of `main()` with 4-state `cparam_ge1`.
+   - **Reduction 9 (Complete elimination of register `scratch3`: `11 -> 10` registers, `-5` non-`A_set` states and `-2` `DET` leaves):** Splices the main clause sequence to move `(UNI, B3, B8b_dup, B6a)` right after `INF` and right before `(GEN, DET)` (`ac = 15..18`, `GEN = 19`, `DET ≥ 20`). Because `GEN` and `DET` only read `param1` (and immediately overwrite `param3` and `param2` via `cparam`), `param2` and `param3` are dead after `B6a`. `if_eq` therefore compares `param2` against `scratch2` directly, deleting register `scratch3` (`-2` machinery states `3.scratch3.decnz`/`3.scratch3.inc`, `-3` control states) and dropping two copy leaves from `DET`. Because `rootTape pre 20` on 11 zero registers equals `rootTape (pre ++ [0]) 20` on 10 zero registers, the 10-register machine starts directly from the same canonical root tape.
+   - **Reduction 10 (6-state `if_eq_dirty_p2`, `-1` state):** Routes `(if_eq().n_097.1, 1)` directly to `6.break.1`, eliminating `if_eq().n_097.2` and leaving `dirtyRem p2 sc2 := if p2 ≤ sc2 then 0 else p2 - sc2 - 1` in `param2`, which is unconditionally cleared by `cparam(param2).1` in `B6a` Check 2, `DET`, and the loop header.
+   - **Unified `A_set` SLP Compression (`209` internal nodes, `max_z = 8`):** Compresses the `2,884`-leaf unified call tree to `209` states with `max_z = 8` (eliminating `4.dispatch.9`), achieving maximum register-slot requirement `56` (reached at abstract step `61`, `sim61_reaches_56`).
+2. **6-State Bootstrap (`0..5`, `2,291` steps to `main().0`):**
+   - Replaces the 5 placeholder boot states with the 6-state bootstrap (`0..5`), reaching `main().0` (`State 326`) at step `2,291` on the canonical root tape `rootTape (1 :: replicate 16 0) 20`.
+3. **27 Post-Boot Local Tape-Bounce & Control Eliminations (`354 -> 327`):**
+   - Applies 27 post-boot bounce merges (`1` vertical-horizontal super-merge) and eliminates **both** `6.continue.1` (absorbed into top register `3.scratch2.decnz`) and `6.continue.2` (`-2` states) via a `(q, l0, h)`-indexed state map `mapState354`.
+   - Verified in `Cryptids/Zf327.lean` via a unified 5-cell local window executor (`reachesWin327`, maximum bounce length `3` steps) across the exact `3,042`-window `(3, 1)` sliding-window fixpoint (`Respects`).
