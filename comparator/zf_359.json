@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Cryptids.Zf359",
+  "theorem_names": [
+    "ConjectureMachines.Zf359.candidate_fewer_states",
+    "ConjectureMachines.Zf359.candidate_equivalent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}
