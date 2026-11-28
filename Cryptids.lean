@@ -15,6 +15,8 @@ public import Cryptids.ZfRootEntry
 public import Cryptids.Zf379
 public import Cryptids.Zf391
 public import Cryptids.Zf376
+public import Cryptids.Zf394
+public import Cryptids.Zf364
 public import Cryptids.Zf393
 public import Cryptids.Semantics.Goldbach
 public import Cryptids.Semantics.PA
