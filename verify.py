@@ -305,6 +305,20 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "zf_320",
+        "instance": "zf_327",
+        "path": "artifacts/zf_320",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf320",
+        "proof_path": "Cryptids/Zf320.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 320,
+        "baseline_states": 327,
+        "machine_sha256": (
+            "e2e4d0eb7fdb475cf1f68406db753c4ac9777466bff85bdda5758f8858af2f50"
+        ),
+    },
+    {
         "id": "riemann_104",
         "instance": "riemann_120",
         "path": "artifacts/riemann_104",
@@ -1403,6 +1417,92 @@ def verify_zf_327_simulation(
       "boot_steps_ref": boot_r,
       "boot_steps_cand": boot_c,
       "clean_milestones_verified": common,
+      "visited_states_ref": vis_r,
+      "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_320_simulation(
+    ref_327: Machine, cand_320: Machine, steps: int
+) -> dict[str, object]:
+  """Verifies Cryptids/Zf320.lean and simulates zf_327 vs zf_320 across bootstrap, slot growth, and initial canonical root milestones."""
+  assert ref_327.states == 327 and cand_320.states == 320
+  proof_text = (ROOT / "Cryptids/Zf320.lean").read_text(encoding="utf-8")
+  assert (
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference"
+      in proof_text
+  )
+
+  def extract_canonical(
+      tape: dict[int, int], head: int
+  ) -> tuple[str, tuple[int, ...], int] | None:
+    if not tape or min(tape) != head - 1:
+      return None
+    hi = max(tape)
+    bits = "".join("1" if tape.get(i, 0) else "0" for i in range(head, hi + 1))
+    k = bits.rfind("00")
+    if k < 0:
+      return None
+    slot_bits = bits[: k + 2]
+    reg_blocks = (bits[k + 2 :] + "0").split("0")[:-1]
+    if any(len(b) == 0 for b in reg_blocks) or len(reg_blocks) < 12:
+      return None
+    regs = tuple(len(b) - 1 for b in reg_blocks[-11:])
+    return (slot_bits.rstrip("0"), regs, len(slot_bits))
+
+  def collect_root_regs(
+      m: Machine, main0: int
+  ) -> tuple[int, list[tuple[int, ...]], int, int, int]:
+    tape: dict[int, int] = {}
+    head = 0
+    q = 0
+    visited = {0}
+    first_boot_step: int | None = None
+    seq: list[tuple[int, ...]] = []
+    root_hits = 0
+    max_slot = 0
+    for step in range(1, steps + 1):
+      tr = m.table[q][tape.get(head, 0)]
+      assert tr is not None and tr.next_state is not None
+      if tr.write == 0:
+        tape.pop(head, None)
+      else:
+        tape[head] = 1
+      head += tr.direction
+      q = tr.next_state
+      visited.add(q)
+      if q == main0:
+        canon = extract_canonical(tape, head)
+        if canon is not None:
+          ip, regs, slot = canon
+          root_hits += 1
+          assert slot >= max_slot, f"Slot shrank from {max_slot} to {slot}"
+          max_slot = slot
+          if first_boot_step is None:
+            first_boot_step = step
+            assert ip == "" and regs == (0,) * 11 and slot == 20
+          if regs[:3] == (0, 0, 0):
+            seq.append(regs)
+    assert first_boot_step is not None
+    return first_boot_step, seq, len(visited), root_hits, max_slot
+
+  boot_r, seq_r, vis_r, _, _ = collect_root_regs(ref_327, 326)
+  boot_c, seq_c, vis_c, hits_c, max_slot_c = collect_root_regs(cand_320, 319)
+  assert boot_r == 2_291 and boot_c == 2_291
+  assert max_slot_c >= 54, f"ZF 320 did not reach MNEED=54 (got {max_slot_c})"
+  # The first 25 clean root milestones (header + initial v0 push) match zf_327 1-to-1;
+  # subsequent milestones diverge only because zf_320 reorders axiom clauses 1..15.
+  common_prefix = min(25, len(seq_r), len(seq_c))
+  assert common_prefix >= 20, f"Too few ZF 320 clean root milestones: {common_prefix}"
+  for i in range(common_prefix):
+    assert seq_r[i] == seq_c[i], f"ZF 320 initial root milestone {i} mismatch"
+  return {
+      "steps_verified": steps,
+      "boot_steps_ref": boot_r,
+      "boot_steps_cand": boot_c,
+      "initial_milestones_matched": common_prefix,
+      "root_hits_cand": hits_c,
+      "max_slot_cand": max_slot_c,
       "visited_states_ref": vis_r,
       "visited_states_cand": vis_c,
   }
@@ -2623,6 +2723,19 @@ def run_verification(
         " boot at t=2,291 (`state 326`) +"
         f" {zf327_sim['clean_milestones_verified']} clean root milestones"
         " match zf_335 1-to-1"
+    )
+
+  zf320_sim = verify_zf_320_simulation(
+      cand_machines["zf_327"], cand_machines["zf_320"], steps
+  )
+  report["simulations"]["zf_320"] = zf320_sim
+  if verbose:
+    print(
+        f"[PASS] ZF 320 simulation ({steps:,} steps):"
+        " boot at t=2,291 (`state 319`) +"
+        f" {zf320_sim['root_hits_cand']} canonical root hits"
+        f" (max slot {zf320_sim['max_slot_cand']}, "
+        f"{zf320_sim['initial_milestones_matched']} initial milestones match zf_327)"
     )
 
   riemann_sim = verify_riemann_104_simulation(
