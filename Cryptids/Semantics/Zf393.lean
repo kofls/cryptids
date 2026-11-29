@@ -13,18 +13,20 @@ public import Cryptids.Zf341
 public import Cryptids.Zf335
 public import Cryptids.Zf327
 public import Cryptids.Zf320
+public import Cryptids.Zf318
 public import Cryptids.Semantics.Zf393.Backend
 public import Cryptids.Semantics.Zf393.Program
 
 /-!
-# End-to-End Semantics of `zf_393` through `zf_320`
+# End-to-End Semantics of `zf_393` through `zf_318`
 
 Combines:
 1. [`Cryptids.Zf393`](./../Zf393.lean), [`Cryptids.Zf380`](./../Zf380.lean),
    [`Cryptids.Zf379`](./../Zf379.lean), [`Cryptids.Zf376`](./../Zf376.lean),
    [`Cryptids.Zf364`](./../Zf364.lean), [`Cryptids.Zf359`](./../Zf359.lean),
    [`Cryptids.Zf341`](./../Zf341.lean), [`Cryptids.Zf335`](./../Zf335.lean),
-   [`Cryptids.Zf327`](./../Zf327.lean), [`Cryptids.Zf320`](./../Zf320.lean), and
+   [`Cryptids.Zf327`](./../Zf327.lean), [`Cryptids.Zf320`](./../Zf320.lean),
+   [`Cryptids.Zf318`](./../Zf318.lean), and
    [`Cryptids.Semantics.Zf393.Backend`](./Zf393/Backend.lean): the 39,773-step bootstrap,
    moving `00` register-selection invariant, self-cleaning register gadgets, and exact simulation
    equivalence `ConjectureMachines.Halts zf393 ↔ Zf393RegHalts`; and
@@ -236,5 +238,24 @@ theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf320.candidate := by
   exact not_zfInconsistent
 
 end ConjectureMachines.Zf320.Semantics
+
+namespace ConjectureMachines.Zf318.Semantics
+
+open ConjectureMachines ConjectureMachines.Semantics.Zf
+
+/-- The 318-state record machine `zf_318` (`ConjectureMachines.Zf318.candidate`) halts on the
+blank tape if and only if O'Rear's `zf2.nql` Hilbert system proves `v₀ ∈ v₀` (`ZFInconsistent`). -/
+theorem halts_candidate_iff_zfInconsistent :
+    Halts ConjectureMachines.Zf318.candidate ↔ ZFInconsistent :=
+  ConjectureMachines.Zf318.candidate_equivalent.trans
+    ConjectureMachines.Zf320.Semantics.halts_candidate_iff_zfInconsistent
+
+/-- Since `ZFProvable` is sound in Mathlib's `ZFSet.{0}` (`not_zfInconsistent`), the 318-state
+record machine `zf_318` (`ConjectureMachines.Zf318.candidate`) never halts on the blank tape. -/
+theorem not_halts_candidate : ¬ Halts ConjectureMachines.Zf318.candidate := by
+  rw [halts_candidate_iff_zfInconsistent]
+  exact not_zfInconsistent
+
+end ConjectureMachines.Zf318.Semantics
 
 end

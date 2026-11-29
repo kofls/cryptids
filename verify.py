@@ -319,6 +319,20 @@ CANDIDATES = [
         ),
     },
     {
+        "id": "zf_318",
+        "instance": "zf_320",
+        "path": "artifacts/zf_318",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "zf318",
+        "proof_path": "Cryptids/Zf318.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 318,
+        "baseline_states": 320,
+        "machine_sha256": (
+            "78e1daa4bcee40277ae0b566c11834289cc067f8445c74c9dab36c1ad3865afc"
+        ),
+    },
+    {
         "id": "riemann_104",
         "instance": "riemann_120",
         "path": "artifacts/riemann_104",
@@ -1501,6 +1515,99 @@ def verify_zf_320_simulation(
       "boot_steps_ref": boot_r,
       "boot_steps_cand": boot_c,
       "initial_milestones_matched": common_prefix,
+      "root_hits_cand": hits_c,
+      "max_slot_cand": max_slot_c,
+      "visited_states_ref": vis_r,
+      "visited_states_cand": vis_c,
+  }
+
+
+def verify_zf_318_simulation(
+    ref_320: Machine, cand_318: Machine, steps: int
+) -> dict[str, object]:
+  """Verifies Cryptids/Zf318.lean and simulates zf_320 vs zf_318 across its 436-step 5-state bootstrap, slot growth, and permuted-register logical trace."""
+  assert ref_320.states == 320 and cand_318.states == 318
+  proof_text = (ROOT / "Cryptids/Zf318.lean").read_text(encoding="utf-8")
+  assert (
+      "theorem candidate_equivalent : Halts candidate ↔ Halts reference"
+      in proof_text
+  )
+
+  def extract_canonical(
+      tape: dict[int, int], head: int, min_blocks: int
+  ) -> tuple[str, tuple[int, ...], int] | None:
+    if not tape or min(tape) != head - 1:
+      return None
+    hi = max(tape)
+    bits = "".join("1" if tape.get(i, 0) else "0" for i in range(head, hi + 1))
+    k = bits.rfind("00")
+    if k < 0:
+      return None
+    slot_bits = bits[: k + 2]
+    reg_blocks = (bits[k + 2 :] + "0").split("0")[:-1]
+    if any(len(b) == 0 for b in reg_blocks) or len(reg_blocks) < min_blocks:
+      return None
+    regs10 = tuple(len(b) - 1 for b in reg_blocks[-10:])
+    return (slot_bits.rstrip("0"), regs10, len(slot_bits))
+
+  def collect_logical_regs(
+      m: Machine, main0: int, min_blocks: int, inv_perm: tuple[int, ...], expected_slot: int
+  ) -> tuple[int, list[tuple[int, ...]], int, int, int]:
+    tape: dict[int, int] = {}
+    head = 0
+    q = 0
+    visited = {0}
+    first_boot_step: int | None = None
+    dedup: list[tuple[int, ...]] = []
+    root_hits = 0
+    max_slot = 0
+    for step in range(1, steps + 1):
+      tr = m.table[q][tape.get(head, 0)]
+      assert tr is not None and tr.next_state is not None
+      if tr.write == 0:
+        tape.pop(head, None)
+      else:
+        tape[head] = 1
+      head += tr.direction
+      q = tr.next_state
+      visited.add(q)
+      if q == main0:
+        canon = extract_canonical(tape, head, min_blocks)
+        if canon is not None:
+          ip, regs10, slot = canon
+          if first_boot_step is None:
+            if ip == "":
+              first_boot_step = step
+              assert regs10 == (0,) * 10 and slot == expected_slot
+              max_slot = slot
+              root_hits += 1
+              dedup.append((0,) * 10)
+            continue
+          root_hits += 1
+          assert slot >= max_slot, f"Slot shrank from {max_slot} to {slot}"
+          max_slot = slot
+          lregs = tuple(regs10[inv_perm[j]] for j in range(10))
+          if not dedup or dedup[-1] != lregs:
+            dedup.append(lregs)
+    assert first_boot_step is not None
+    return first_boot_step, dedup, len(visited), root_hits, max_slot
+
+  inv320 = tuple(9 - j for j in range(10))
+  p318 = (6, 7, 3, 2, 5, 4, 9, 1, 0, 8)
+  inv318 = tuple(p318.index(j) for j in range(10))
+  boot_r, seq_r, vis_r, _, _ = collect_logical_regs(ref_320, 319, 12, inv320, 20)
+  boot_c, seq_c, vis_c, hits_c, max_slot_c = collect_logical_regs(cand_318, 317, 11, inv318, 9)
+  assert boot_r == 2_291 and boot_c == 436
+  assert max_slot_c >= 55, f"ZF 318 did not reach MNEED=55 (got {max_slot_c})"
+  common = min(len(seq_r), len(seq_c))
+  assert common >= 100, f"Too few ZF 318 logical register states: {common}"
+  for i in range(common):
+    assert seq_r[i] == seq_c[i], f"ZF 318 logical register state {i} mismatch"
+  return {
+      "steps_verified": steps,
+      "boot_steps_ref": boot_r,
+      "boot_steps_cand": boot_c,
+      "logical_states_matched": common,
       "root_hits_cand": hits_c,
       "max_slot_cand": max_slot_c,
       "visited_states_ref": vis_r,
@@ -2736,6 +2843,19 @@ def run_verification(
         f" {zf320_sim['root_hits_cand']} canonical root hits"
         f" (max slot {zf320_sim['max_slot_cand']}, "
         f"{zf320_sim['initial_milestones_matched']} initial milestones match zf_327)"
+    )
+
+  zf318_sim = verify_zf_318_simulation(
+      cand_machines["zf_320"], cand_machines["zf_318"], steps
+  )
+  report["simulations"]["zf_318"] = zf318_sim
+  if verbose:
+    print(
+        f"[PASS] ZF 318 simulation ({steps:,} steps):"
+        " boot at t=436 (`state 317`) +"
+        f" {zf318_sim['root_hits_cand']} canonical root hits"
+        f" (max slot {zf318_sim['max_slot_cand']}, "
+        f"{zf318_sim['logical_states_matched']} logical register states match zf_320 1-to-1)"
     )
 
   riemann_sim = verify_riemann_104_simulation(

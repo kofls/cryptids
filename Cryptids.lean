@@ -27,6 +27,8 @@ public import Cryptids.Zf354
 public import Cryptids.Zf327
 public import Cryptids.Zf344
 public import Cryptids.Zf320
+public import Cryptids.Zf343
+public import Cryptids.Zf318
 public import Cryptids.Zf393
 public import Cryptids.Semantics.Goldbach
 public import Cryptids.Semantics.PA
