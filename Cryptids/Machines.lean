@@ -376,6 +376,26 @@ def weakCollatz16Rows : List (List (Option (Fin 2 × Dir × Fin 16))) :=
   load_machine_rows% "artifacts/weak_collatz_16/machine.txt"
 /-- 16-state Weak Collatz candidate. -/
 def weakCollatz16 : Machine 16 2 := Machine.ofRows weakCollatz16Rows
+/-- Rows of `weakCollatz15`. -/
+def weakCollatz15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
+  load_machine_rows% "artifacts/weak_collatz_15/machine.txt"
+/-- 15-state Weak Collatz candidate. -/
+def weakCollatz15 : Machine 15 2 := Machine.ofRows weakCollatz15Rows
+/-- Rows of `legendre21`. -/
+def legendre21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/legendre_21/machine.txt"
+/-- 21-state Legendre machine. -/
+def legendre21 : Machine 21 2 := Machine.ofRows legendre21Rows
+/-- Rows of `kurepa19`. -/
+def kurepa19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
+  load_machine_rows% "artifacts/kurepa_19/machine.txt"
+/-- 19-state Kurepa machine. -/
+def kurepa19 : Machine 19 2 := Machine.ofRows kurepa19Rows
+/-- Rows of `oppermann22`. -/
+def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
+  load_machine_rows% "artifacts/oppermann_22/machine.txt"
+/-- 22-state Oppermann machine. -/
+def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
 end Machines
 
 attribute [-simp] Nat.add_eq_right Order.add_one_le_iff Order.lt_add_one_iff

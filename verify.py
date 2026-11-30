@@ -51,6 +51,18 @@ It independently:
      entry to the test state `TLx` the tape holds `n` cells of `N` and `n!/8 + 1` cells of `B`
      (`Cryptids/Brocard27.lean`), and from a prepared tape a triangular `B` with a
      multiple of `4` cells halts in `M0`.
+   - Legendre (21 states): the first test events are at steps 14 and 17, and at every test
+     event (`q16` reading `0`) the tape is the block, separator, flag and walker area of
+     `Cryptids/Legendre21.lean`; from a prepared tape an interval in which no prime was
+     seen halts in `X`.
+   - Kurepa (19 states): the 15-step start writes `11 0 11 0 1`, then at every round start
+     (`S1` entered from `LNf`) the tape holds `S`, `!S/2 + S - 1` and `S!/2` ones
+     (`Cryptids/Kurepa19.lean`), and from a prepared tape with `S` dividing the middle
+     block plus one the machine halts in `K`.
+   - Oppermann (22 states): the first test events are at steps 9 and 12, and at every test
+     event (`q16` reading `0`) the tape is the block, separator, flag and walker area of
+     `Cryptids/Oppermann22.lean`; from a prepared tape a block in which no prime was seen
+     halts in `X`.
 """
 
 from __future__ import annotations
@@ -452,6 +464,23 @@ CANDIDATES = [
             "8deddb7f5a1cd0d17b7ea644c370178f3447a700dfbb2a99903e43da58dd9f3b"
         ),
     },
+    {
+        "id": "weak_collatz_15",
+        "instance": "weak_collatz_16",
+        "path": "artifacts/weak_collatz_15",
+        "lean_file": "Cryptids/Machines.lean",
+        "lean_def": "weakCollatz15",
+        "proof_path": "Cryptids/WeakCollatz15.lean",
+        "challenge_path": "Challenge.lean",
+        "states": 15,
+        "baseline_states": 16,
+        "machine_sha256": (
+            "123e838a700c39e5f7dd59ef1d9b88a504fb4868b071ca0ac58b531b4494a3ec"
+        ),
+        "table_file_sha256": (
+            "123e838a700c39e5f7dd59ef1d9b88a504fb4868b071ca0ac58b531b4494a3ec"
+        ),
+    },
 ]
 
 
@@ -486,6 +515,60 @@ WEAK_COLLATZ_75 = {
     ),
     "table_file_sha256": (
         "a4ff22c976b077d8afcc3f2db9589ea772a019f00d75ba35ad312fc9d82d549c"
+    ),
+}
+
+
+# A new machine with no reference, checked like `brocard_27`.
+LEGENDRE_21 = {
+    "id": "legendre_21",
+    "path": "artifacts/legendre_21",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "legendre21",
+    "proof_path": "Cryptids/Legendre21.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 21,
+    "machine_sha256": (
+        "5366c36eb3032c5bd10775874aeac0a4182a817eeaf51ad945b523099929c2f9"
+    ),
+    "table_file_sha256": (
+        "5366c36eb3032c5bd10775874aeac0a4182a817eeaf51ad945b523099929c2f9"
+    ),
+}
+
+
+# A new machine with no reference, checked like `brocard_27`.
+KUREPA_19 = {
+    "id": "kurepa_19",
+    "path": "artifacts/kurepa_19",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "kurepa19",
+    "proof_path": "Cryptids/Kurepa19.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 19,
+    "machine_sha256": (
+        "6e6334480338626349254c049f36bb5cc6250ca5cd80cc33f8734a687f1eb251"
+    ),
+    "table_file_sha256": (
+        "6e6334480338626349254c049f36bb5cc6250ca5cd80cc33f8734a687f1eb251"
+    ),
+}
+
+
+# A new machine with no reference, checked like `brocard_27`.
+OPPERMANN_22 = {
+    "id": "oppermann_22",
+    "path": "artifacts/oppermann_22",
+    "lean_file": "Cryptids/Machines.lean",
+    "lean_def": "oppermann22",
+    "proof_path": "Cryptids/Oppermann22.lean",
+    "challenge_path": "Challenge.lean",
+    "states": 22,
+    "machine_sha256": (
+        "dfb9aff4c6a589692b32e5daece2a0eecab8e93b9595c579489da9b074b3314b"
+    ),
+    "table_file_sha256": (
+        "dfb9aff4c6a589692b32e5daece2a0eecab8e93b9595c579489da9b074b3314b"
     ),
 }
 
@@ -2478,6 +2561,469 @@ def verify_weak_collatz_16(machine: Machine, steps: int) -> dict[str, object]:
       "planted_cycle_halts": True,
   }
 
+
+def verify_weak_collatz_15(machine: Machine, steps: int) -> dict[str, object]:
+  """Simulates weak_collatz_15 on the blank tape and verifies even-stage d+n=x-1 checkpoints & halts."""
+  proof_text = (ROOT / "Cryptids/WeakCollatz15.lean").read_text(encoding="utf-8")
+  assert (
+      "theorem halts_weakCollatz15_iff_bounded_cycle" in proof_text
+      and "theorem candidate_equivalent : Halts candidate ↔ Halts reference"
+      in proof_text
+  )
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  assert halting == [(14, 0)], f"weak_collatz_15 halting entries: {halting}"
+
+  tape: set[int] = set()
+  head = 0
+  state = 0
+  visited: set[tuple[int, int]] = set()
+  checkpoints = 0
+  boot_6_verified = False
+  boot_35_verified = False
+
+  def expected_schedule():
+    x = 4
+    while True:
+      yield ("stage", x, 0, x - 1)
+      y = x // 2
+      while True:
+        yield ("round", x, x - y, y - 1)
+        if y == 2:
+          break
+        z = y // 2 if y % 2 == 0 else (3 * y + 1) // 2
+        if z > x:
+          break
+        assert z != x
+        y = z
+      x += 2
+
+  sched = expected_schedule()
+  exp_kind, exp_x, exp_d, exp_n = next(sched)
+  last_x = 4
+
+  for step in range(steps):
+    sym = 1 if head in tape else 0
+    if state == 3 and sym == 1 and tape and head == min(tape):
+      ones_sorted = sorted(tape)
+      if ones_sorted == list(range(head, head + len(ones_sorted))):
+        assert exp_kind == "stage", (
+            f"weak_collatz_15 unexpected stageCfg at step {step}: expected {(exp_kind, exp_x, exp_d, exp_n)}"
+        )
+        assert len(tape) == exp_x - 1, (
+            f"weak_collatz_15 stage popcount mismatch at step {step}: {len(tape)} vs {exp_x - 1}"
+        )
+        if step == 6:
+          assert exp_x == 4
+          boot_6_verified = True
+        if step == 35:
+          assert exp_x == 6
+          boot_35_verified = True
+        checkpoints += 1
+        last_x = exp_x
+        exp_kind, exp_x, exp_d, exp_n = next(sched)
+    elif state == 5 and sym == 1 and tape and head == max(tape):
+      assert exp_kind == "round", (
+          f"weak_collatz_15 unexpected roundCfg at step {step}: expected {(exp_kind, exp_x, exp_d, exp_n)}"
+      )
+      lo = min(tape)
+      gaps = [p for p in range(lo, head + 1) if p not in tape]
+      assert len(gaps) == 1, f"weak_collatz_15 roundCfg gap count {len(gaps)} at step {step}"
+      sep = gaps[0]
+      d_val = sep - lo
+      n_val = head - sep
+      assert (d_val, n_val) == (exp_d, exp_n), (
+          f"weak_collatz_15 (d, n) mismatch at step {step}: {(d_val, n_val)} vs {(exp_d, exp_n)}"
+      )
+      checkpoints += 1
+      last_x = exp_x
+      exp_kind, exp_x, exp_d, exp_n = next(sched)
+
+    tr = machine.table[state][sym]
+    assert tr is not None and tr.next_state is not None, (
+        f"weak_collatz_15 unexpectedly halted at step {step}"
+    )
+    visited.add((state, sym))
+    if tr.write:
+      tape.add(head)
+    else:
+      tape.discard(head)
+    head += tr.direction
+    state = tr.next_state
+
+  assert boot_6_verified and boot_35_verified, (
+      "weak_collatz_15 did not verify step 6 (stageCfg 4) and step 35 (stageCfg 6)"
+  )
+  assert checkpoints >= 200, f"weak_collatz_15 too few checkpoints: {checkpoints}"
+  if steps >= 100:
+    assert len(visited) == 29, (
+        f"weak_collatz_15 transition coverage {len(visited)}/29"
+    )
+
+  # Planted cycle maxima: (x=8, y=5), (x=14, y=9), (x=20, y=13) starting at roundCfg (x-y) (y-1).
+  for x_val, y_val in ((8, 5), (14, 9), (20, 13)):
+    d_val = x_val - y_val
+    n_val = y_val - 1
+    ptape = set(range(-d_val - 1, -1)) | set(range(0, n_val))
+    phead = n_val - 1
+    pstate = 5
+    halted = False
+    for _ in range(2_000):
+      psym = 1 if phead in ptape else 0
+      ptr = machine.table[pstate][psym]
+      if ptr is None:
+        assert (pstate, psym) == (14, 0), f"wrong halt {(pstate, psym)}"
+        halted = True
+        break
+      if ptr.write:
+        ptape.add(phead)
+      else:
+        ptape.discard(phead)
+      phead += ptr.direction
+      assert ptr.next_state is not None
+      pstate = ptr.next_state
+    assert halted, f"weak_collatz_15 planted cycle {(x_val, y_val)} failed to halt"
+
+  return {
+      "steps_simulated": steps,
+      "boot_step_cand": 6,
+      "checkpoints_verified": checkpoints,
+      "last_x": last_x,
+      "active_transitions_visited": len(visited),
+      "planted_cycle_halts": True,
+  }
+
+
+def verify_legendre_21(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the interval layout of `Cryptids/Legendre21.lean`.
+
+  State numbers are those of `machine.txt`: `11` is `q16` and `20` is `X`. A test event is
+  `q16` reading `0`. At a test event with the head on cell `p` the tape holds a block of
+  `t` ones on `p+1, ..., p+t` (the number under test), a `0` on `p+t+1` (the separator),
+  the flag `f` on `p+t+2`, and the walker area from `p+t+3` on: `h` ones, a hole, `r` ones;
+  nothing else. On the blank tape the events follow the model of the Lean proof: `t < 2`
+  goes to `t + 1`; the first prime of an interval (`f = 0`) is tested again with `f = 1`
+  and `r + 1`; otherwise the hole moves one cell left (`h - 1`, `r + 1`) and `t` grows by
+  one, and with `h = 0` and `f = 1` the next interval starts with `f = 0`, `h = r + 1`,
+  `r = 0`. The first events are at steps 14 (`t = 0`) and 17 (`t = 1`), both with the
+  walker area `1 0 1`. Then, from a prepared event tape with `t = 8`, `f = 0`, `h = 0`,
+  `r = 4` (the end of an interval in which no prime was seen), the machine halts in state
+  `20` (`X`); with `f = 1`, `r = 5` (the tape the blank-tape run has at `8`) it reaches
+  the test of `9` with the flag clear and six ones in the walker area.
+  """
+  proof_text = (ROOT / LEGENDRE_21["proof_path"]).read_text(encoding="utf-8")
+  assert "theorem halts_legendre21_iff" in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `X` (state 20) on `0` halts.
+  assert halting == [(20, 0)], f"legendre_21 halting entries: {halting}"
+  q16 = 11
+
+  def is_prime(x: int) -> bool:
+    return x >= 2 and all(x % d for d in range(2, int(x**0.5) + 1))
+
+  def layout(p: int, t: int, f: int, h: int, r: int) -> set[int]:
+    a = p + t + 3
+    cells = {p + 1 + i for i in range(t)}
+    cells |= {a + i for i in range(h)} | {a + h + 1 + i for i in range(r)}
+    if f:
+      cells.add(p + t + 2)
+    return cells
+
+  def advance(t: int, f: int, h: int, r: int):
+    """The next test event by the model, or `None` for a halt."""
+    if t < 2:
+      return (t + 1, f, h, r)
+    if is_prime(t) and f == 0:
+      return (t, 1, h, r + 1)
+    if h > 0:
+      return (t + 1, f, h - 1, r + 1)
+    if f == 1:
+      return (t + 1, 0, r + 1, 0)
+    return None
+
+  def run(ones: set[int], head: int, state: int, limit: int):
+    """Runs until the next test event (after a step), a halt, or `limit` steps."""
+    for t in range(limit):
+      tr = machine.table[state][int(head in ones)]
+      if tr is None:
+        return "halt", state, head, t
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      state = tr.next_state
+      if state == q16 and head not in ones:
+        return "event", state, head, t + 1
+    return "limit", state, head, limit
+
+  # Blank tape: every test event as far as `steps` allows.
+  ones: set[int] = set()
+  head, state, total, events = 0, 0, 0, 0
+  model = (0, 0, 1, 1)
+  last = 0
+  while True:
+    status, state, head, t = run(ones, head, state, steps - total)
+    total += t
+    if model is None:
+      # The model says the interval had no prime: the machine must halt, not go on.
+      assert status != "event", "legendre_21: the model halts, the machine goes on"
+      break
+    if status != "event":
+      assert status == "limit", f"legendre_21 halted at step {total}"
+      break
+    assert ones == layout(head, *model), (
+        f"legendre_21 test event {events} (number {model[0]}): tape mismatch"
+        f" at step {total}"
+    )
+    if events < 2:
+      assert total == (14, 17)[events], f"legendre_21 event {events} at step {total}"
+    last = model[0]
+    events += 1
+    model = advance(*model)
+  if steps >= 250_000:
+    assert events >= 40, f"legendre_21: only {events} test events in {steps} steps"
+
+  # Planted: the end of interval 2 (the number 8) with and without a prime seen.
+  cells = layout(0, 8, 0, 0, 4)
+  status, state, _, _ = run(cells, 0, q16, 100_000)
+  assert (status, state) == ("halt", 20), f"legendre_21 planted gap: {status} in {state}"
+  cells = layout(0, 8, 1, 0, 5)
+  status, state, head, _ = run(cells, 0, q16, 100_000)
+  assert status == "event", f"legendre_21 planted interval end: {status}"
+  assert cells == layout(head, 9, 0, 6, 0), "legendre_21 planted interval end: wrong tape"
+  return {
+      "steps_simulated": total,
+      "events_verified": events,
+      "last_number": last,
+      "planted_gap_halts": True,
+  }
+
+
+def verify_kurepa_19(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the round layout of `Cryptids/Kurepa19.lean`.
+
+  State numbers are those of `machine.txt`: `1` is `S1`, `17` is `K` and `18` is `LNf`. A
+  round start is `S1` entered from `LNf`. On the blank tape the first round start is at
+  step 15, and at the round start number `S - 1` (`S = 2, 3, ...`) the tape holds exactly
+  three blocks of ones with single zeros between them: `N` with `S` cells, `A` with
+  `!S/2 + S - 1` cells and `T` with `S!/2` cells, where `!S = 0! + ... + (S-1)!`; the head
+  is on a cell of `N` or on the zero after it. Then, from prepared round starts with
+  `S = 5` and `T` of `3` cells (head on the first cell of `N`):
+  - `A` of `9` cells (`5` divides `9 + 1`): the machine halts in state `17` (`K`);
+  - `A` of `10` cells: it reaches the next round start with the blocks `6`, `14 = 10 + 1 + 3`
+    and `18 = 6 * 3`.
+  """
+  proof_text = (ROOT / str(KUREPA_19["proof_path"])).read_text(encoding="utf-8")
+  assert "theorem halts_kurepa19_iff " in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `K` (state 17) on `0` halts.
+  assert halting == [(17, 0)], f"kurepa_19 halting entries: {halting}"
+
+  def run(ones: set[int], head: int, state: int, limit: int):
+    """Runs until the next round start (after a step), a halt, or `limit` steps."""
+    for t in range(limit):
+      tr = machine.table[state][int(head in ones)]
+      if tr is None:
+        return "halt", state, head, t
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      previous, state = state, tr.next_state
+      if state == 1 and previous == 18:
+        return "stop", state, head, t + 1
+    return "limit", state, head, limit
+
+  def layout(first: int, s: int, a: int, t: int) -> set[int]:
+    cells = {first + i for i in range(s)}
+    cells |= {first + s + 1 + i for i in range(a)}
+    cells |= {first + s + a + 2 + i for i in range(t)}
+    return cells
+
+  def factorial(n: int) -> int:
+    f = 1
+    for i in range(2, n + 1):
+      f *= i
+    return f
+
+  def left_factorial(n: int) -> int:
+    return sum(factorial(k) for k in range(n))
+
+  # Blank-tape rounds: S = 2, 3, ... as far as `steps` allows.
+  ones: set[int] = set()
+  head, state, total, s = 0, 0, 0, 1
+  while True:
+    status, state, head, t = run(ones, head, state, steps - total)
+    total += t
+    if status != "stop":
+      assert status == "limit", f"kurepa_19 halted at step {total}"
+      break
+    s += 1
+    first = min(ones)
+    expected = layout(first, s, left_factorial(s) // 2 + s - 1, factorial(s) // 2)
+    assert ones == expected, f"kurepa_19 round start S={s}: tape mismatch at step {total}"
+    assert first <= head <= first + s, f"kurepa_19 round start S={s}: head outside N"
+    if s == 2:
+      assert total == 15, f"kurepa_19 first round start at step {total}"
+  if steps >= 6_000:
+    assert s >= 5, f"kurepa_19: only {s - 1} round starts in {steps} steps"
+
+  # Planted rounds with S = 5: 5 divides 9 + 1, and does not divide 10 + 1.
+  cells = layout(0, 5, 9, 3)
+  status, state, _, _ = run(cells, 0, 1, 100_000)
+  assert (status, state) == ("halt", 17), f"kurepa_19 planted divisor: {status} in {state}"
+  cells = layout(0, 5, 10, 3)
+  status, state, head, _ = run(cells, 0, 1, 100_000)
+  assert status == "stop", f"kurepa_19 planted non-divisor: {status}"
+  assert cells == layout(min(cells), 6, 14, 18), "kurepa_19 planted non-divisor: wrong next tape"
+  return {
+      "steps_simulated": total,
+      "rounds_verified": s - 1,
+      "last_s": s,
+      "planted_divisor_halts": True,
+  }
+
+
+def verify_oppermann_22(machine: Machine, steps: int) -> dict[str, object]:
+  """Checks the block layout of `Cryptids/Oppermann22.lean`.
+
+  State numbers are those of `machine.txt`: `1` is `q16` and `21` is `X`. A test event is
+  `q16` reading `0`. At a test event with the head on cell `p` the tape holds a block of
+  `t` ones on `p+1, ..., p+t` (the number under test), a `0` on `p+t+1` (the separator),
+  the flag `f` on `p+t+2`, and the walker area from `p+t+3` on: `h` ones, a hole, `r` ones;
+  nothing else. On the blank tape the events follow the model of the Lean proof: `t < 2`
+  goes to `t + 1`; a prime sets the flag; then the hole moves two cells left (`h - 2`,
+  `r + 2`) and `t` grows by one. With the flag set and `h < 2` the next block starts with
+  `f = 0`, the area full (`r + h + 1` ones) and `r = 0`. With the flag clear and `h = 1`
+  the hole moves to cell `0`; with the flag clear and `h = 0` the machine halts. The first
+  events are at steps 9 (`t = 0`) and 12 (`t = 1`), both with the walker area `0 1 1`.
+  Then, from prepared event tapes:
+  - `t = 15`, `f = 0`, `h = 0`, `r = 6` (the last number of the block `12, ..., 15` with no
+    prime seen): the machine halts in state `21` (`X`);
+  - `t = 55`, `f = 0`, `h = 1`, `r = 12` (the last number of the block `49, ..., 55` with no
+    prime seen): the hole moves to cell `0`, the machine reaches the test of `56`, and
+    halts in `X` after it;
+  - `t = 15`, `f = 1`, `h = 0`, `r = 6` (the tape the blank-tape run has at `15`): it
+    reaches the test of `16` with the flag clear and seven ones in the walker area.
+  """
+  proof_text = (ROOT / str(OPPERMANN_22["proof_path"])).read_text(encoding="utf-8")
+  assert "theorem halts_oppermann22_iff" in proof_text
+  halting = [
+      (q, sym)
+      for q, row in enumerate(machine.table)
+      for sym, tr in enumerate(row)
+      if tr is None
+  ]
+  # Only `X` (state 21) on `0` halts.
+  assert halting == [(21, 0)], f"oppermann_22 halting entries: {halting}"
+  q16 = 1
+
+  def is_prime(x: int) -> bool:
+    return x >= 2 and all(x % d for d in range(2, int(x**0.5) + 1))
+
+  def layout(p: int, t: int, f: int, h: int, r: int) -> set[int]:
+    a = p + t + 3
+    cells = {p + 1 + i for i in range(t)}
+    cells |= {a + i for i in range(h)} | {a + h + 1 + i for i in range(r)}
+    if f:
+      cells.add(p + t + 2)
+    return cells
+
+  def advance(t: int, f: int, h: int, r: int):
+    """The next test event by the model, or `None` for a halt."""
+    if t < 2:
+      return (t + 1, f, h, r)
+    if is_prime(t):
+      f = 1
+    if h >= 2:
+      return (t + 1, f, h - 2, r + 2)
+    if f == 1:
+      return (t + 1, 0, r + h + 1, 0)
+    if h == 1:
+      return (t + 1, 0, 0, r + 1)
+    return None
+
+  def run(ones: set[int], head: int, state: int, limit: int):
+    """Runs until the next test event (after a step), a halt, or `limit` steps."""
+    for t in range(limit):
+      tr = machine.table[state][int(head in ones)]
+      if tr is None:
+        return "halt", state, head, t
+      if tr.write:
+        ones.add(head)
+      else:
+        ones.discard(head)
+      head += tr.direction
+      state = tr.next_state
+      if state == q16 and head not in ones:
+        return "event", state, head, t + 1
+    return "limit", state, head, limit
+
+  # Blank tape: every test event as far as `steps` allows.
+  ones: set[int] = set()
+  head, state, total, events = 0, 0, 0, 0
+  model = (0, 0, 0, 2)
+  last = 0
+  while True:
+    status, state, head, t = run(ones, head, state, steps - total)
+    total += t
+    if model is None:
+      # The model says a block had no prime: the machine must halt, not go on.
+      assert status != "event", "oppermann_22: the model halts, the machine goes on"
+      break
+    if status != "event":
+      assert status == "limit", f"oppermann_22 halted at step {total}"
+      break
+    assert ones == layout(head, *model), (
+        f"oppermann_22 test event {events} (number {model[0]}): tape mismatch"
+        f" at step {total}"
+    )
+    if events < 2:
+      assert total == (9, 12)[events], f"oppermann_22 event {events} at step {total}"
+    last = model[0]
+    events += 1
+    model = advance(*model)
+  if steps >= 250_000:
+    assert events >= 40, f"oppermann_22: only {events} test events in {steps} steps"
+
+  # Planted: the end of a block with and without a prime seen.
+  cells = layout(0, 15, 0, 0, 6)
+  status, state, _, _ = run(cells, 0, q16, 100_000)
+  assert (status, state) == ("halt", 21), f"oppermann_22 planted gap: {status} in {state}"
+  cells = layout(0, 55, 0, 1, 12)
+  status, state, head, _ = run(cells, 0, q16, 100_000)
+  assert status == "event", f"oppermann_22 planted late gap: {status}"
+  assert cells == layout(head, 56, 0, 0, 13), "oppermann_22 planted late gap: wrong tape"
+  status, state, _, _ = run(cells, head, q16, 100_000)
+  assert (status, state) == ("halt", 21), f"oppermann_22 planted late gap: {status} in {state}"
+  cells = layout(0, 15, 1, 0, 6)
+  status, state, head, _ = run(cells, 0, q16, 100_000)
+  assert status == "event", f"oppermann_22 planted block end: {status}"
+  assert cells == layout(head, 16, 0, 7, 0), "oppermann_22 planted block end: wrong tape"
+  return {
+      "steps_simulated": total,
+      "events_verified": events,
+      "last_number": last,
+      "planted_gap_halts": True,
+  }
+
+
 def extract_goldbach_chk0(
     machine: Machine, steps: int, is_candidate: bool
 ) -> dict[str, object]:
@@ -3010,6 +3556,127 @@ def run_verification(
         f" boot at t=39 + {wc16_sim['checkpoints_verified']} Terras checkpoints"
         f" verified (up to x = {wc16_sim['last_x']}, {wc16_sim['active_transitions_visited']}/31"
         " transitions visited); planted cycles halt in state 15"
+    )
+
+  wc15_sim = verify_weak_collatz_15(cand_machines["weak_collatz_15"], steps)
+  report["simulations"]["weak_collatz_15"] = wc15_sim
+  if verbose:
+    print(
+        f"[PASS] Weak Collatz 15 stage simulation ({steps:,} steps):"
+        f" boot at t=6 + {wc15_sim['checkpoints_verified']} Terras checkpoints"
+        f" verified (up to x = {wc15_sim['last_x']}, {wc15_sim['active_transitions_visited']}/29"
+        " transitions visited); planted cycles halt in state 14"
+    )
+
+  # Legendre: table, SHA-256, Lean definitions, and simulation.
+  lspec = LEGENDRE_21
+  l_text = (ROOT / str(lspec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(l_text.encode("utf-8")) == lspec["table_file_sha256"], (
+      "legendre_21 table file SHA-256 mismatch"
+  )
+  lm = parse_canonical_machine(l_text)
+  assert lm.states == lspec["states"], f"legendre_21 state count mismatch: {lm.states}"
+  assert lm.sha256 == lspec["machine_sha256"], (
+      f"legendre_21 machine SHA-256 mismatch: {lm.sha256}"
+  )
+  for lean_path in (lspec["lean_file"], lspec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(lspec["lean_def"]),
+            expected_table_path=f"{lspec['path']}/machine.txt",
+        ).table
+        == lm.table
+    ), f"{lean_path} legendre_21 table mismatch"
+  assert "theorem halts_legendre21_iff_exists_gap" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  legendre_sim = verify_legendre_21(lm, steps)
+  report["candidates"]["legendre_21"] = {
+      "states": lm.states,
+      "machine_sha256": lm.sha256,
+  }
+  report["simulations"]["legendre_21"] = legendre_sim
+  if verbose:
+    print(
+        f"[PASS] Legendre 21 ({lm.states} states, SHA-256 {lm.sha256[:16]}...):"
+        f" {legendre_sim['events_verified']} test events verified on the blank tape"
+        f" ({legendre_sim['steps_simulated']:,} steps, up to the number"
+        f" {legendre_sim['last_number']}); planted gap halts in X"
+    )
+
+  # Kurepa: table, SHA-256, Lean definitions, and simulation.
+  kspec = KUREPA_19
+  k_text = (ROOT / str(kspec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(k_text.encode("utf-8")) == kspec["table_file_sha256"], (
+      "kurepa_19 table file SHA-256 mismatch"
+  )
+  km = parse_canonical_machine(k_text)
+  assert km.states == kspec["states"], f"kurepa_19 state count mismatch: {km.states}"
+  assert km.sha256 == kspec["machine_sha256"], (
+      f"kurepa_19 machine SHA-256 mismatch: {km.sha256}"
+  )
+  for lean_path in (kspec["lean_file"], kspec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(kspec["lean_def"]),
+            expected_table_path=f"{kspec['path']}/machine.txt",
+        ).table
+        == km.table
+    ), f"{lean_path} kurepa_19 table mismatch"
+  assert "theorem halts_kurepa19_iff_exists_dvd" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  kurepa_sim = verify_kurepa_19(km, steps)
+  report["candidates"]["kurepa_19"] = {
+      "states": km.states,
+      "machine_sha256": km.sha256,
+  }
+  report["simulations"]["kurepa_19"] = kurepa_sim
+  if verbose:
+    print(
+        f"[PASS] Kurepa 19 ({km.states} states, SHA-256 {km.sha256[:16]}...):"
+        f" {kurepa_sim['rounds_verified']} round starts verified on the blank tape"
+        f" ({kurepa_sim['steps_simulated']:,} steps, up to S = {kurepa_sim['last_s']});"
+        f" a planted divisor halts in K"
+    )
+
+  # Oppermann: table, SHA-256, Lean definitions, and simulation.
+  ospec = OPPERMANN_22
+  o_text = (ROOT / str(ospec["path"]) / "machine.txt").read_text(encoding="utf-8")
+  assert sha256_bytes(o_text.encode("utf-8")) == ospec["table_file_sha256"], (
+      "oppermann_22 table file SHA-256 mismatch"
+  )
+  om = parse_canonical_machine(o_text)
+  assert om.states == ospec["states"], f"oppermann_22 state count mismatch: {om.states}"
+  assert om.sha256 == ospec["machine_sha256"], (
+      f"oppermann_22 machine SHA-256 mismatch: {om.sha256}"
+  )
+  for lean_path in (ospec["lean_file"], ospec["challenge_path"]):
+    assert (
+        parse_lean_machine_def(
+            (ROOT / str(lean_path)).read_text(encoding="utf-8"),
+            str(ospec["lean_def"]),
+            expected_table_path=f"{ospec['path']}/machine.txt",
+        ).table
+        == om.table
+    ), f"{lean_path} oppermann_22 table mismatch"
+  assert "theorem halts_oppermann22_iff_exists_gap" in (
+      ROOT / "Challenge.lean"
+  ).read_text(encoding="utf-8")
+  oppermann_sim = verify_oppermann_22(om, steps)
+  report["candidates"]["oppermann_22"] = {
+      "states": om.states,
+      "machine_sha256": om.sha256,
+  }
+  report["simulations"]["oppermann_22"] = oppermann_sim
+  if verbose:
+    print(
+        f"[PASS] Oppermann 22 ({om.states} states, SHA-256 {om.sha256[:16]}...):"
+        f" {oppermann_sim['events_verified']} test events verified on the blank tape"
+        f" ({oppermann_sim['steps_simulated']:,} steps, up to the number"
+        f" {oppermann_sim['last_number']}); planted gaps halt in X"
     )
 
   # 5. Concrete blank-tape lockstep simulations

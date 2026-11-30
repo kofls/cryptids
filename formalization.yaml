@@ -5,7 +5,8 @@ project:
   name: "Cryptids: Certified State Reductions and Semantics of Conjecture-Checking Turing Machines"
   description: >-
     Formal Lean 4 verification of 2-symbol Turing machines for Goldbach's
-    Conjecture (25 -> 21 states), ZF Set Theory Consistency (393 -> 380 states
+    Conjecture (25 -> 21 states), ZF Set Theory Consistency (393 -> 380 -> 379 -> 376 -> 364 -> 359 -> 341
+    -> 335 -> 327 -> 320 -> 318 states
     reducing Andrew Wade's August 2026 machine zf_393, plus Wade's August 2025
     432-state machine zf_432), and the Riemann Hypothesis (120 -> 104 -> 95
     states reducing Joseph M. Shunia's September 2026 machine riemann_120, plus
@@ -13,9 +14,13 @@ project:
     (15 -> 14 states: Tristan Stérin and Damien Woods's 2021 15-state
     machine erdos_ternary_15 and Tristan Stérin's October 2026 14-state machine
     erdos_ternary_14), Brocard's problem (a new 27-state machine brocard_27,
-    November 2026), and Tao's Weak Collatz Conjecture
-    (75 -> 41 -> 27 -> 17 -> 16 states: weak_collatz_75, weak_collatz_41,
-    weak_collatz_27, weak_collatz_17, and weak_collatz_16),
+    November 2026), Tao's Weak Collatz Conjecture
+    (75 -> 41 -> 27 -> 17 -> 16 -> 15 states: weak_collatz_75, weak_collatz_41,
+    weak_collatz_27, weak_collatz_17, weak_collatz_16, and weak_collatz_15),
+    Legendre's conjecture (a new 21-state machine legendre_21, November 2026),
+    Kurepa's left factorial conjecture (a new 19-state machine kurepa_19,
+    November 2026), and Oppermann's conjecture (a new 22-state machine
+    oppermann_22, November 2026),
     proving halting equivalences and connecting every machine's blank-tape
     halting behavior to the corresponding statement in Mathlib.
   authors:
@@ -231,7 +236,7 @@ sources:
     location: "Atti Accad. Naz. Lincei Rend. Cl. Sci. Fis. Mat. Nat. (8) 64 (1978), 260-264"
     relationship: "background"
     author_endorsement: "n/a"
-  - title: "Weak Collatz Turing machines and state reductions (weak_collatz_75 -> weak_collatz_41 -> weak_collatz_27 -> weak_collatz_17 -> weak_collatz_16)"
+  - title: "Weak Collatz Turing machines and state reductions (weak_collatz_75 -> weak_collatz_41 -> weak_collatz_27 -> weak_collatz_17 -> weak_collatz_16 -> weak_collatz_15)"
     authors:
       - "Tom Zahavy"
     type: "original-proof"
@@ -242,10 +247,115 @@ sources:
       bbchallenge wiki entry), a 41-state compression weak_collatz_41 (75 -> 41
       states), a 27-state zero-counter compression weak_collatz_27 (41 -> 27
       states), a 17-state conservation-law compression weak_collatz_17 (27 -> 17
-      states), and a 16-state even-stage compression weak_collatz_16 (17 -> 16
-      states), with constructive Lean 4 halting equivalences to
-      nontrivial Terras cycles and the Böhm-Sontacchi (1978) Diophantine cycle
-      equation.
+      states), a 16-state even-stage compression weak_collatz_16 (17 -> 16
+      states), and a 15-state Parity-Back + Left-to-Right Pair-Eater compression
+      weak_collatz_15 (16 -> 15 states), with constructive Lean 4 halting
+      equivalences to nontrivial Terras cycles and the Böhm-Sontacchi (1978)
+      Diophantine cycle equation.
+  - title: "Legendre's conjecture (busybeaver, problems/legendre)"
+    authors:
+      - "Joseph Jabbour"
+      - "Ralph Razzouk"
+    id: "https://github.com/ralphrazzouk/busybeaver/tree/master/problems/legendre"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 26-state, 2-symbol machine (after a 29-state one) with Lean 4 proofs
+      BBRank.Legendre26.halts_iff_not_legendre and BBRank.Legendre29.halts_iff_not_legendre,
+      published in September 2026; an earlier machine for the conjecture. Not used by
+      legendre_21.
+  - title: "A Turing machine for Legendre's conjecture (tinycryptids, legendre_44)"
+    authors:
+      - "Charlie Reams"
+    id: "https://github.com/calr3/tinycryptids/tree/main/legendre"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 44-state, 2-symbol machine (reduced from a 71-state design) with a Lean proof
+      TM.Legendre.M44.halts_iff of an equivalent statement, published in November 2026;
+      an earlier machine for the conjecture. Not used by legendre_21.
+  - title: "A 21-state Turing machine for Legendre's conjecture with Lean 4 proofs (legendre_21)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New machine (artifacts/legendre_21/machine.txt) built on the primality test of
+      goldbach_21, and first Lean 4 proofs that it halts iff some n >= 1 has no prime
+      strictly between n^2 and (n+1)^2 (Cryptids/Legendre21.lean,
+      Cryptids/Semantics/Legendre21.lean). The proof uses the lemmas of
+      Cryptids/Goldbach21.lean for the test.
+  - title: "A Turing machine for Kurepa's conjecture (tinycryptids, kurepa_38)"
+    authors:
+      - "Charlie Reams"
+    id: "https://github.com/calr3/tinycryptids/tree/main/kurepa"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 38-state, 2-symbol machine (reduced from a 47-state design) with a Lean proof
+      TM.Kurepa.M38.halts_iff, published in October 2026; an earlier machine for the
+      conjecture. kurepa_19 keeps its scheme (unary modulus, running sum, factorial, two
+      holes, merge by a filled marker); its table and its proofs are not used.
+  - title: "A 19-state Turing machine for Kurepa's left factorial conjecture with Lean 4 proofs (kurepa_19)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New machine (artifacts/kurepa_19/machine.txt) and first Lean 4 proofs that it halts
+      iff some n > 2 divides the left factorial !n = 0! + 1! + ... + (n - 1)!
+      (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean).
+  - title: "Oppermann's conjecture (busybeaver, problems/oppermann)"
+    authors:
+      - "Joseph Jabbour"
+      - "Ralph Razzouk"
+    id: "https://github.com/ralphrazzouk/busybeaver/tree/master/problems/oppermann"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 28-state, 2-symbol machine (after a 29-state one) with Lean 4 proofs
+      BBRank.Oppermann28.halts_iff_not_oppermann and BBRank.Oppermann29.halts_iff_not_oppermann,
+      published in September 2026; an earlier machine for the conjecture. Not used by
+      oppermann_22.
+  - title: "A Turing machine for Oppermann's conjecture (tinycryptids, oppermann_45)"
+    authors:
+      - "Charlie Reams"
+    id: "https://github.com/calr3/tinycryptids/tree/main/oppermann"
+    type: "web post"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      A 45-state, 2-symbol machine (reduced from a 74-state design) with a Lean proof
+      TM.Oppermann.M45.halts_iff, published in November 2026; an earlier machine for the
+      conjecture, with an interval register whose hole moves two cells per number. Not used
+      by oppermann_22.
+  - title: "A 22-state Turing machine for Oppermann's conjecture with Lean 4 proofs (oppermann_22)"
+    authors:
+      - "Daniel Veljjanoski"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      New machine (artifacts/oppermann_22/machine.txt) built on the primality test of
+      goldbach_21, and first Lean 4 proofs that it halts iff some n >= 2 has no prime
+      strictly between n^2 - n and n^2 or none strictly between n^2 and n^2 + n
+      (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean). The proof uses the
+      lemmas of Cryptids/Goldbach21.lean and Cryptids/Legendre21.lean for the test.
+  - title: "Further certified state reductions of the ZF consistency machine (zf_380 -> zf_379 -> zf_376 -> zf_364 -> zf_359 -> zf_341 -> zf_335 -> zf_327 -> zf_320 -> zf_318)"
+    authors:
+      - "kofls"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Nine successive reductions of zf_380 down to a 318-state machine
+      (artifacts/zf_379 ... artifacts/zf_318), each with a zero-axiom
+      candidate_fewer_states, a constructive Lean 4 halting equivalence to
+      its predecessor (Cryptids/Zf379.lean ... Cryptids/Zf318.lean), and a
+      constructive end-to-end equivalence with ZFInconsistent
+      (Cryptids/Semantics/Zf393.lean).
 
 related_formalizations:
   - id: "https://github.com/lengyijun/goldbach_tm"
@@ -271,17 +381,19 @@ related_formalizations:
 status:
   scope: >-
     Specification definitions (ListBlank, Tape, Halts, Machine, BundledMachine,
-    PAProvable), all nine candidate_fewer_states theorems, and syntactic
+    PAProvable), all ten candidate_fewer_states theorems, and syntactic
     first-order Peano Arithmetic consistency (not_paProvable_false) depend on
-    zero axioms ([], audited via comparator/zero_axioms.json). All nine
+    zero axioms ([], audited via comparator/zero_axioms.json). All ten
     state-reduction halting equivalences (goldbach_21, zf_380, riemann_104,
     riemann_95, erdos_ternary_14, weak_collatz_41, weak_collatz_27,
-    weak_collatz_17, weak_collatz_16), all three
+    weak_collatz_17, weak_collatz_16, weak_collatz_15), all three
     ZF machine-to-proof-search equivalences (zf_393, zf_380, zf_432), Sigma_1^0
-    PA standard-model adequacy, the brocard_27 square equivalence, and the
-    weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17, and
-    weak_collatz_16 nontrivial-cycle and Böhm-Sontacchi Diophantine equivalences
-    (35 theorems total) are
+    PA standard-model adequacy, the brocard_27 square equivalence, the
+    weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
+    weak_collatz_16, and weak_collatz_15 nontrivial-cycle and Böhm-Sontacchi
+    Diophantine equivalences, the legendre_21 gap equivalence, the kurepa_19
+    divisibility equivalence, and the oppermann_22 gap equivalence (42 theorems
+    total) are
     proved constructively using at most
     propext and Quot.sound (zero Classical.choice, audited via
     comparator/constructive.json). Object-level first-order PA provability of
@@ -303,11 +415,22 @@ status:
     Halts brocard27 <-> ∃ n, 7 < n ∧ IsSquare (n! + 1) constructively
     (Cryptids/Brocard27.lean, Cryptids/Semantics/Brocard27.lean), and
     Halts brocard27 <-> ¬ BrocardConjecture with Markov's Principle. The
-    75-state, 41-state, 27-state, 17-state, and 16-state Weak Collatz machines
-    (weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
-    weak_collatz_16) constructively satisfy halting equivalence
+    75-state, 41-state, 27-state, 17-state, 16-state, and 15-state Weak Collatz
+    machines (weak_collatz_75, weak_collatz_41, weak_collatz_27, weak_collatz_17,
+    weak_collatz_16, weak_collatz_15) constructively satisfy halting equivalence
     with nontrivial Terras cycles and the Böhm-Sontacchi Diophantine cycle
     equation, and Halts M <-> ¬ WeakCollatzConjecture with Markov's Principle.
+    The 21-state machine legendre_21 satisfies Halts legendre21 <-> ∃ n, 1 ≤ n ∧
+    ∀ p, p.Prime -> ¬ (n ^ 2 < p ∧ p < (n + 1) ^ 2) constructively
+    (Cryptids/Legendre21.lean, Cryptids/Semantics/Legendre21.lean), and Halts
+    legendre21 <-> ¬ LegendreConjecture with Markov's Principle. The 19-state
+    machine kurepa_19 satisfies Halts kurepa19 <-> ∃ n, 2 < n ∧ n ∣ leftFactorial n
+    constructively (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean), and
+    Halts kurepa19 <-> ¬ KurepaConjecture with Markov's Principle. The 22-state
+    machine oppermann_22 satisfies Halts oppermann22 <-> ∃ n, 2 ≤ n ∧ ((∀ p, p.Prime ->
+    ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨ (∀ p, p.Prime -> ¬ (n ^ 2 < p ∧ p < n ^ 2 + n)))
+    constructively (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean), and
+    Halts oppermann22 <-> ¬ OppermannConjecture with Markov's Principle.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -361,6 +484,186 @@ status:
       axioms: ["propext", "Quot.sound"]
       comparator_config: "comparator/constructive.json"
     - declaration: "ConjectureMachines.Zf380.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf379.candidate_fewer_states"
+      file: "Cryptids/Zf379.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf379.candidate_equivalent"
+      file: "Cryptids/Zf379.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_379.json"
+    - declaration: "ConjectureMachines.Zf379.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf379.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf376.candidate_fewer_states"
+      file: "Cryptids/Zf376.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf376.candidate_equivalent"
+      file: "Cryptids/Zf376.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_376.json"
+    - declaration: "ConjectureMachines.Zf376.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf376.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf364.candidate_fewer_states"
+      file: "Cryptids/Zf364.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf364.candidate_equivalent"
+      file: "Cryptids/Zf364.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_364.json"
+    - declaration: "ConjectureMachines.Zf364.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf364.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf359.candidate_fewer_states"
+      file: "Cryptids/Zf359.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf359.candidate_equivalent"
+      file: "Cryptids/Zf359.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_359.json"
+    - declaration: "ConjectureMachines.Zf359.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf359.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf341.candidate_fewer_states"
+      file: "Cryptids/Zf341.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf341.candidate_equivalent"
+      file: "Cryptids/Zf341.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_341.json"
+    - declaration: "ConjectureMachines.Zf341.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf341.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf335.candidate_fewer_states"
+      file: "Cryptids/Zf335.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf335.candidate_equivalent"
+      file: "Cryptids/Zf335.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_335.json"
+    - declaration: "ConjectureMachines.Zf335.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf335.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf327.candidate_fewer_states"
+      file: "Cryptids/Zf327.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf327.candidate_equivalent"
+      file: "Cryptids/Zf327.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_327.json"
+    - declaration: "ConjectureMachines.Zf327.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf327.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf320.candidate_fewer_states"
+      file: "Cryptids/Zf320.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf320.candidate_equivalent"
+      file: "Cryptids/Zf320.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_320.json"
+    - declaration: "ConjectureMachines.Zf320.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf320.Semantics.not_halts_candidate"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/zf_393.json"
+    - declaration: "ConjectureMachines.Zf318.candidate_fewer_states"
+      file: "Cryptids/Zf318.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.Zf318.candidate_equivalent"
+      file: "Cryptids/Zf318.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/zf_318.json"
+    - declaration: "ConjectureMachines.Zf318.Semantics.halts_candidate_iff_zfInconsistent"
+      file: "Cryptids/Semantics/Zf393.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Zf318.Semantics.not_halts_candidate"
       file: "Cryptids/Semantics/Zf393.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -610,6 +913,61 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/weak_collatz_16.json"
+    - declaration: "ConjectureMachines.WeakCollatz15.candidate_fewer_states"
+      file: "Cryptids/WeakCollatz15.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator/zero_axioms.json"
+    - declaration: "ConjectureMachines.WeakCollatz15.candidate_equivalent"
+      file: "Cryptids/WeakCollatz15.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/weak_collatz_15_reduction.json"
+    - declaration: "ConjectureMachines.WeakCollatz15.Semantics.halts_candidate_iff_exists_cycle"
+      file: "Cryptids/Semantics/WeakCollatz15.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.WeakCollatz15.Semantics.halts_candidate_iff_bohmSontacchi"
+      file: "Cryptids/Semantics/WeakCollatz15.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.WeakCollatz15.Semantics.halts_candidate_iff_not_weakCollatz"
+      file: "Cryptids/Semantics/WeakCollatz15.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/weak_collatz_15.json"
+    - declaration: "ConjectureMachines.Legendre21.halts_legendre21_iff_exists_gap"
+      file: "Cryptids/Semantics/Legendre21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Legendre21.halts_legendre21_iff_not_legendre"
+      file: "Cryptids/Semantics/Legendre21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/legendre_21.json"
+    - declaration: "ConjectureMachines.Kurepa19.halts_kurepa19_iff_exists_dvd"
+      file: "Cryptids/Semantics/Kurepa19.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Kurepa19.halts_kurepa19_iff_not_kurepa"
+      file: "Cryptids/Semantics/Kurepa19.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/kurepa_19.json"
+    - declaration: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_exists_gap"
+      file: "Cryptids/Semantics/Oppermann22.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound"]
+      comparator_config: "comparator/constructive.json"
+    - declaration: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann"
+      file: "Cryptids/Semantics/Oppermann22.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/oppermann_22.json"
 
 automation:
   methods:
@@ -633,7 +991,10 @@ automation:
         (Cryptids/ErdosTernary15.lean, Cryptids/Semantics/ErdosTernary15.lean,
         Cryptids/ErdosTernary14.lean, Cryptids/Semantics/ErdosTernary14.lean) and for
         the design, simulation checks and proofs of brocard_27
-        (Cryptids/Brocard27.lean, Cryptids/Semantics/Brocard27.lean).
+        (Cryptids/Brocard27.lean, Cryptids/Semantics/Brocard27.lean), of legendre_21
+        (Cryptids/Legendre21.lean, Cryptids/Semantics/Legendre21.lean), of kurepa_19
+        (Cryptids/Kurepa19.lean, Cryptids/Semantics/Kurepa19.lean), and of oppermann_22
+        (Cryptids/Oppermann22.lean, Cryptids/Semantics/Oppermann22.lean).
   spend_usd: ""
   notes: >-
     Candidate state reductions and halting-equivalence proofs were discovered
@@ -641,7 +1002,7 @@ automation:
     semantics proofs were developed interactively using Gemini Argon. The
     erdos_ternary_15 machine is by Tristan Stérin and Damien Woods and the erdos_ternary_14
     machine by Tristan Stérin; the erdos_ternary_15 and erdos_ternary_14 proofs, and the
-    brocard_27 machine and proofs, were written by Daniel Veljjanoski with Claude
+    brocard_27, legendre_21, kurepa_19, and oppermann_22 machines and proofs, were written by Daniel Veljjanoski with Claude
     (Anthropic) as assistant.
 
 fidelity:
@@ -704,6 +1065,150 @@ alignment:
       status: "proved"
     - source: "Unconditional non-halting of zf_380"
       lean: "ConjectureMachines.Zf380.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_379 < zf_380 state reduction"
+      lean: "ConjectureMachines.Zf379.candidate_fewer_states"
+      module: "Cryptids.Zf379"
+      status: "proved"
+    - source: "zf_379 <-> zf_380 halting equivalence"
+      lean: "ConjectureMachines.Zf379.candidate_equivalent"
+      module: "Cryptids.Zf379"
+      status: "proved"
+    - source: "zf_379 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf379.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_379"
+      lean: "ConjectureMachines.Zf379.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_376 < zf_379 state reduction"
+      lean: "ConjectureMachines.Zf376.candidate_fewer_states"
+      module: "Cryptids.Zf376"
+      status: "proved"
+    - source: "zf_376 <-> zf_379 halting equivalence"
+      lean: "ConjectureMachines.Zf376.candidate_equivalent"
+      module: "Cryptids.Zf376"
+      status: "proved"
+    - source: "zf_376 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf376.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_376"
+      lean: "ConjectureMachines.Zf376.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_364 < zf_376 state reduction"
+      lean: "ConjectureMachines.Zf364.candidate_fewer_states"
+      module: "Cryptids.Zf364"
+      status: "proved"
+    - source: "zf_364 <-> zf_376 halting equivalence"
+      lean: "ConjectureMachines.Zf364.candidate_equivalent"
+      module: "Cryptids.Zf364"
+      status: "proved"
+    - source: "zf_364 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf364.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_364"
+      lean: "ConjectureMachines.Zf364.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_359 < zf_364 state reduction"
+      lean: "ConjectureMachines.Zf359.candidate_fewer_states"
+      module: "Cryptids.Zf359"
+      status: "proved"
+    - source: "zf_359 <-> zf_364 halting equivalence"
+      lean: "ConjectureMachines.Zf359.candidate_equivalent"
+      module: "Cryptids.Zf359"
+      status: "proved"
+    - source: "zf_359 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf359.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_359"
+      lean: "ConjectureMachines.Zf359.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_341 < zf_359 state reduction"
+      lean: "ConjectureMachines.Zf341.candidate_fewer_states"
+      module: "Cryptids.Zf341"
+      status: "proved"
+    - source: "zf_341 <-> zf_359 halting equivalence"
+      lean: "ConjectureMachines.Zf341.candidate_equivalent"
+      module: "Cryptids.Zf341"
+      status: "proved"
+    - source: "zf_341 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf341.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_341"
+      lean: "ConjectureMachines.Zf341.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_335 < zf_341 state reduction"
+      lean: "ConjectureMachines.Zf335.candidate_fewer_states"
+      module: "Cryptids.Zf335"
+      status: "proved"
+    - source: "zf_335 <-> zf_341 halting equivalence"
+      lean: "ConjectureMachines.Zf335.candidate_equivalent"
+      module: "Cryptids.Zf335"
+      status: "proved"
+    - source: "zf_335 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf335.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_335"
+      lean: "ConjectureMachines.Zf335.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_327 < zf_335 state reduction"
+      lean: "ConjectureMachines.Zf327.candidate_fewer_states"
+      module: "Cryptids.Zf327"
+      status: "proved"
+    - source: "zf_327 <-> zf_335 halting equivalence"
+      lean: "ConjectureMachines.Zf327.candidate_equivalent"
+      module: "Cryptids.Zf327"
+      status: "proved"
+    - source: "zf_327 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf327.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_327"
+      lean: "ConjectureMachines.Zf327.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_320 < zf_327 state reduction"
+      lean: "ConjectureMachines.Zf320.candidate_fewer_states"
+      module: "Cryptids.Zf320"
+      status: "proved"
+    - source: "zf_320 <-> zf_327 halting equivalence"
+      lean: "ConjectureMachines.Zf320.candidate_equivalent"
+      module: "Cryptids.Zf320"
+      status: "proved"
+    - source: "zf_320 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf320.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_320"
+      lean: "ConjectureMachines.Zf320.Semantics.not_halts_candidate"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "zf_318 < zf_320 state reduction"
+      lean: "ConjectureMachines.Zf318.candidate_fewer_states"
+      module: "Cryptids.Zf318"
+      status: "proved"
+    - source: "zf_318 <-> zf_320 halting equivalence"
+      lean: "ConjectureMachines.Zf318.candidate_equivalent"
+      module: "Cryptids.Zf318"
+      status: "proved"
+    - source: "zf_318 <-> ZFInconsistent"
+      lean: "ConjectureMachines.Zf318.Semantics.halts_candidate_iff_zfInconsistent"
+      module: "Cryptids.Semantics.Zf393"
+      status: "proved"
+    - source: "Unconditional non-halting of zf_318"
+      lean: "ConjectureMachines.Zf318.Semantics.not_halts_candidate"
       module: "Cryptids.Semantics.Zf393"
       status: "proved"
     - source: "Soundness of ZFProvable in ZFSet.{0} (formula satisfaction)"
@@ -873,6 +1378,54 @@ alignment:
     - source: "weak_collatz_16 <-> ¬ WeakCollatzConjecture"
       lean: "ConjectureMachines.WeakCollatz16.Semantics.halts_candidate_iff_not_weakCollatz"
       module: "Cryptids.Semantics.WeakCollatz16"
+      status: "proved"
+    - source: "weak_collatz_15 < weak_collatz_16 state reduction"
+      lean: "ConjectureMachines.WeakCollatz15.candidate_fewer_states"
+      module: "Cryptids.WeakCollatz15"
+      status: "proved"
+    - source: "weak_collatz_15 <-> weak_collatz_16 halting equivalence"
+      lean: "ConjectureMachines.WeakCollatz15.candidate_equivalent"
+      module: "Cryptids.WeakCollatz15"
+      status: "proved"
+    - source: "weak_collatz_15 <-> ¬ WeakCollatzConjecture"
+      lean: "ConjectureMachines.WeakCollatz15.Semantics.halts_candidate_iff_not_weakCollatz"
+      module: "Cryptids.Semantics.WeakCollatz15"
+      status: "proved"
+    - source: "legendre_21 <-> ∃ n ≥ 1, no IsPrime x with n * n < x < (n + 1) * (n + 1)"
+      lean: "ConjectureMachines.Legendre21.halts_legendre21_iff"
+      module: "Cryptids.Legendre21"
+      status: "proved"
+    - source: "legendre_21 <-> ∃ n ≥ 1, no prime p with n ^ 2 < p < (n + 1) ^ 2"
+      lean: "ConjectureMachines.Legendre21.halts_legendre21_iff_exists_gap"
+      module: "Cryptids.Semantics.Legendre21"
+      status: "proved"
+    - source: "legendre_21 <-> ¬ LegendreConjecture"
+      lean: "ConjectureMachines.Legendre21.halts_legendre21_iff_not_legendre"
+      module: "Cryptids.Semantics.Legendre21"
+      status: "proved"
+    - source: "kurepa_19 <-> ∃ S ≥ 2, 2 S ∣ !S"
+      lean: "ConjectureMachines.Kurepa19.halts_kurepa19_iff"
+      module: "Cryptids.Kurepa19"
+      status: "proved"
+    - source: "kurepa_19 <-> ∃ n > 2, n ∣ !n"
+      lean: "ConjectureMachines.Kurepa19.halts_kurepa19_iff_exists_dvd"
+      module: "Cryptids.Semantics.Kurepa19"
+      status: "proved"
+    - source: "kurepa_19 <-> ¬ KurepaConjecture"
+      lean: "ConjectureMachines.Kurepa19.halts_kurepa19_iff_not_kurepa"
+      module: "Cryptids.Semantics.Kurepa19"
+      status: "proved"
+    - source: "oppermann_22 <-> ∃ n ≥ 2, no IsPrime x with n * n - n < x < n * n, or none with n * n < x < n * n + n"
+      lean: "ConjectureMachines.Oppermann22.halts_oppermann22_iff"
+      module: "Cryptids.Oppermann22"
+      status: "proved"
+    - source: "oppermann_22 <-> ∃ n ≥ 2, no prime p with n ^ 2 - n < p < n ^ 2, or none with n ^ 2 < p < n ^ 2 + n"
+      lean: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_exists_gap"
+      module: "Cryptids.Semantics.Oppermann22"
+      status: "proved"
+    - source: "oppermann_22 <-> ¬ OppermannConjecture"
+      lean: "ConjectureMachines.Oppermann22.halts_oppermann22_iff_not_oppermann"
+      module: "Cryptids.Semantics.Oppermann22"
       status: "proved"
 
 acknowledgements: >-

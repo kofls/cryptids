@@ -40,6 +40,14 @@ constructions and halting proofs:
    For every `n > 8`, the base-3 expansion of `2 ^ n` contains the digit `2` (`erdos_ternary_15`).
 5. **Brocard's Problem** (`BrocardConjecture`):
    `n! + 1` is a perfect square only for `n = 4, 5, 7` (`brocard_27`).
+6. **Legendre's Conjecture** (`LegendreConjecture`):
+   For every `n ≥ 1` there is a prime strictly between `n ^ 2` and `(n + 1) ^ 2` (`legendre_21`).
+7. **Kurepa's Left Factorial Conjecture** (`KurepaConjecture`):
+   For every `n > 2`, the left factorial `!n = 0! + 1! + ⋯ + (n - 1)!` (`leftFactorial`) is not
+   divisible by `n` (`kurepa_19`).
+8. **Oppermann's Conjecture** (`OppermannConjecture`):
+   For every `n ≥ 2` there is a prime strictly between `n ^ 2 - n` and `n ^ 2` and one strictly
+   between `n ^ 2` and `n ^ 2 + n` (`oppermann_22`).
 -/
 
 @[expose] public section
@@ -742,5 +750,34 @@ def collatzCycleNum : List ℕ → ℕ
   | b :: rest =>
     if b = 0 then 2 * collatzCycleNum rest
     else 3 ^ rest.sum + 2 * collatzCycleNum rest
+
+/-! ## 8. Legendre's Conjecture -/
+
+/-- **Legendre's conjecture** (one of Landau's four problems, 1912): for every `n ≥ 1` there is
+a prime `p` with `n ^ 2 < p < (n + 1) ^ 2`. -/
+def LegendreConjecture : Prop :=
+  ∀ n : ℕ, 1 ≤ n → ∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < (n + 1) ^ 2
+
+/-! ## 9. Kurepa's Left Factorial Conjecture -/
+
+/-- The left factorial `!n = 0! + 1! + ⋯ + (n - 1)!`. -/
+def leftFactorial : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => leftFactorial n + n.factorial
+
+/-- **Kurepa's left factorial conjecture** (Đuro Kurepa, 1971): for every `n > 2`, the left
+factorial `!n = 0! + 1! + ⋯ + (n - 1)!` is not divisible by `n`. Kurepa stated it as
+`gcd (!n, n!) = 2` for `n ≥ 2`; both forms are equivalent to: no odd prime `p` divides `!p`. -/
+def KurepaConjecture : Prop :=
+  ∀ n : ℕ, 2 < n → ¬ n ∣ leftFactorial n
+
+/-! ## 10. Oppermann's Conjecture -/
+
+/-- **Oppermann's conjecture** (Ludvig Oppermann, 1877): for every `n ≥ 2` there is a prime `p`
+with `n ^ 2 - n < p < n ^ 2` and a prime `p` with `n ^ 2 < p < n ^ 2 + n`. -/
+def OppermannConjecture : Prop :=
+  ∀ n : ℕ, 2 ≤ n →
+    (∃ p : ℕ, p.Prime ∧ n ^ 2 - n < p ∧ p < n ^ 2) ∧
+    (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n ^ 2 + n)
 
 end ConjectureMachines

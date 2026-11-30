@@ -21,23 +21,26 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
 - **Zero-axiom gate (`comparator/zero_axioms.json`; `permitted_axioms = []`):**
   Specification definitions (`ListBlank`, `Tape`, `Halts`, `Machine`, `BundledMachine`, `candidate`,
   `reference`, `PAProvable`) are quotient-free and axiom-free (`ListBlank` stores a canonical
-  blank-trimmed `List Γ`), and all nine `candidate_fewer_states` theorems together with syntactic
+  blank-trimmed `List Γ`), and all ten `candidate_fewer_states` theorems together with syntactic
   `PA` consistency (`Semantics.PA.not_paProvable_false`) depend on **zero axioms (`[]`)**.
 - **Constructive gate (`comparator/constructive.json`, `goldbach_21.json`, `zf_380.json`,
   `riemann_104.json`, `riemann_95_reduction.json`, `weak_collatz_41_reduction.json`,
   `weak_collatz_27_reduction.json`, `weak_collatz_17_reduction.json`,
-  `weak_collatz_16_reduction.json`;
+  `weak_collatz_16_reduction.json`, `weak_collatz_15_reduction.json`;
   `permitted_axioms = ["propext", "Quot.sound"]`):**
-  All nine state reductions (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
-  `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`),
+  All ten state reductions (`Goldbach21`, `Zf380`, `Riemann104`, `Riemann95`, `ErdosTernary14`,
+  `WeakCollatz41`, `WeakCollatz27`, `WeakCollatz17`, `WeakCollatz16`, `WeakCollatz15`),
   all ZF machine-to-proof-search equivalences (`Zf393.halts_zf393_iff_zfInconsistent`,
   `Zf380.Semantics.halts_candidate_iff_zfInconsistent`,
   `Semantics.Zf.halts_zf432_iff_wadeZFInconsistent`), first-order Peano Arithmetic (`PA`)
   consistency and $\Sigma_1^0$ standard-model adequacy (`Semantics.PA.not_paProvable_false`,
   `Semantics.PA.paHalts_holds_iff_halts`, `Semantics.PA.paZFInconsistent_holds_iff_zfInconsistent`),
-  the `brocard_27` equivalence `Brocard27.halts_brocard27_iff_exists_square`, and the
-  `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, and `weak_collatz_16`
-  cycle and Böhm–Sontacchi Diophantine equivalences
+  the `brocard_27` equivalence `Brocard27.halts_brocard27_iff_exists_square`, the
+  `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
+  and `weak_collatz_15` cycle and Böhm–Sontacchi Diophantine equivalences, the `legendre_21`
+  equivalence `Legendre21.halts_legendre21_iff_exists_gap`, the `kurepa_19` equivalence
+  `Kurepa19.halts_kurepa19_iff_exists_dvd`, and the `oppermann_22` equivalence
+  `Oppermann22.halts_oppermann22_iff_exists_gap`
   are verified **without `Classical.choice`**. Because `Zf/Soundness.lean` proves
   `not_zfInconsistent` via `ZFSet.{0}` (`Classical.choice`)—and `CIC + EM` proves `Con(ZF)` without
   choice (`digama0/ConZF`)—disallowing `Classical.choice` blocks classical `Con(ZF)` shortcuts for
@@ -45,13 +48,16 @@ Self-contained specification module audited against `Cryptids` by `leanprover/co
   metatheory that cannot prove `Con(PA)` or `Con(ZF)` (see `Cryptids/Semantics/README.md`).
 - **Full gate (`comparator/all.json`; `permitted_axioms = ["propext", "Quot.sound",
   "Classical.choice"]`):**
-  Audits all 59 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
+  Audits all 70 theorems, including classical `PA` and `ZFSet.{0}` soundness/non-halting,
   negated-`Π₁⁰` Goldbach (`¬ GoldbachConjecture`, which uses Markov's Principle), analytic
   `RiemannHypothesis` equivalences, the `erdos_ternary_15` and `erdos_ternary_14` equivalences
   with `ErdosTernaryConjecture` (`Nat.digits` uses `Classical.choice`; `¬ ErdosTernaryConjecture`
-  also uses Markov's Principle), the `brocard_27` equivalence with `¬ BrocardConjecture`, and the
-  `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, and `weak_collatz_16`
-  equivalences with `¬ WeakCollatzConjecture` (Markov's Principle).
+  also uses Markov's Principle), the `brocard_27` equivalence with `¬ BrocardConjecture`, the
+  `weak_collatz_75`, `weak_collatz_41`, `weak_collatz_27`, `weak_collatz_17`, `weak_collatz_16`,
+  and `weak_collatz_15` equivalences with `¬ WeakCollatzConjecture`, the `legendre_21`
+  equivalence with `¬ LegendreConjecture`, the `kurepa_19` equivalence with
+  `¬ KurepaConjecture`, and the `oppermann_22` equivalence with `¬ OppermannConjecture`
+  (Markov's Principle).
 -/
 
 meta section
@@ -402,6 +408,26 @@ def weakCollatz16Rows : List (List (Option (Fin 2 × Dir × Fin 16))) :=
   load_machine_rows% "artifacts/weak_collatz_16/machine.txt"
 /-- 16-state Weak Collatz candidate. -/
 def weakCollatz16 : Machine 16 2 := Machine.ofRows weakCollatz16Rows
+/-- Rows of `weakCollatz15`. -/
+def weakCollatz15Rows : List (List (Option (Fin 2 × Dir × Fin 15))) :=
+  load_machine_rows% "artifacts/weak_collatz_15/machine.txt"
+/-- 15-state Weak Collatz candidate. -/
+def weakCollatz15 : Machine 15 2 := Machine.ofRows weakCollatz15Rows
+/-- Rows of `legendre21`. -/
+def legendre21Rows : List (List (Option (Fin 2 × Dir × Fin 21))) :=
+  load_machine_rows% "artifacts/legendre_21/machine.txt"
+/-- 21-state Legendre machine. -/
+def legendre21 : Machine 21 2 := Machine.ofRows legendre21Rows
+/-- Rows of `kurepa19`. -/
+def kurepa19Rows : List (List (Option (Fin 2 × Dir × Fin 19))) :=
+  load_machine_rows% "artifacts/kurepa_19/machine.txt"
+/-- 19-state Kurepa machine. -/
+def kurepa19 : Machine 19 2 := Machine.ofRows kurepa19Rows
+/-- Rows of `oppermann22`. -/
+def oppermann22Rows : List (List (Option (Fin 2 × Dir × Fin 22))) :=
+  load_machine_rows% "artifacts/oppermann_22/machine.txt"
+/-- 22-state Oppermann machine. -/
+def oppermann22 : Machine 22 2 := Machine.ofRows oppermann22Rows
 end Machines
 
 /-- **Goldbach's Conjecture**: every even integer greater than 2 is the sum of two primes. -/
@@ -899,6 +925,29 @@ solutions; none exist for `n ≤ 10 ^ 12` (Matson 2017). -/
 def BrocardConjecture : Prop :=
   ∀ n : ℕ, 7 < n → ¬ IsSquare (n.factorial + 1)
 
+/-- **Legendre's conjecture** (one of Landau's four problems, 1912): for every `n ≥ 1` there is
+a prime `p` with `n ^ 2 < p < (n + 1) ^ 2`. -/
+def LegendreConjecture : Prop :=
+  ∀ n : ℕ, 1 ≤ n → ∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < (n + 1) ^ 2
+
+/-- The left factorial `!n = 0! + 1! + ⋯ + (n - 1)!`. -/
+def leftFactorial : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => leftFactorial n + n.factorial
+
+/-- **Kurepa's left factorial conjecture** (Đuro Kurepa, 1971): for every `n > 2`, the left
+factorial `!n = 0! + 1! + ⋯ + (n - 1)!` is not divisible by `n`. Kurepa stated it as
+`gcd (!n, n!) = 2` for `n ≥ 2`; both forms are equivalent to: no odd prime `p` divides `!p`. -/
+def KurepaConjecture : Prop :=
+  ∀ n : ℕ, 2 < n → ¬ n ∣ leftFactorial n
+
+/-- **Oppermann's conjecture** (Ludvig Oppermann, 1877): for every `n ≥ 2` there is a prime `p`
+with `n ^ 2 - n < p < n ^ 2` and a prime `p` with `n ^ 2 < p < n ^ 2 + n`. -/
+def OppermannConjecture : Prop :=
+  ∀ n : ℕ, 2 ≤ n →
+    (∃ p : ℕ, p.Prime ∧ n ^ 2 - n < p ∧ p < n ^ 2) ∧
+    (∃ p : ℕ, p.Prime ∧ n ^ 2 < p ∧ p < n ^ 2 + n)
+
 /-- **Shortcut Collatz / Terras map** (Terras 1976): `n / 2` for even `n` and `(3 * n + 1) / 2`
 for odd `n`. -/
 def terras (n : ℕ) : ℕ :=
@@ -1275,5 +1324,58 @@ theorem halts_candidate_iff_not_weakCollatz :
     Halts candidate ↔ ¬ WeakCollatzConjecture := by sorry
 end Semantics
 end WeakCollatz16
+
+namespace WeakCollatz15
+/-- 16-state Weak Collatz reference machine (`weak_collatz_16`). -/
+abbrev reference : BundledMachine 2 := Machines.weakCollatz16.bundle
+/-- 15-state Weak Collatz candidate machine (`weak_collatz_15`). -/
+abbrev candidate : BundledMachine 2 := Machines.weakCollatz15.bundle
+theorem candidate_fewer_states : candidate.states < reference.states := by sorry
+theorem candidate_equivalent : Halts candidate ↔ Halts reference := by sorry
+namespace Semantics
+theorem halts_candidate_iff_exists_cycle :
+    Halts candidate ↔
+      ∃ x k : ℕ, 1 ≤ x ∧ 1 ≤ k ∧ terras^[k] x = x ∧ x ≠ 1 ∧ x ≠ 2 := by sorry
+theorem halts_candidate_iff_bohmSontacchi :
+    Halts candidate ↔
+      ∃ x n : ℕ, 3 ≤ x ∧ 1 ≤ n ∧
+        3 ^ (terrasParityWord n x).sum < 2 ^ n ∧
+        (2 ^ n - 3 ^ (terrasParityWord n x).sum) * x =
+          collatzCycleNum (terrasParityWord n x) := by sorry
+theorem halts_candidate_iff_not_weakCollatz :
+    Halts candidate ↔ ¬ WeakCollatzConjecture := by sorry
+end Semantics
+end WeakCollatz15
+
+namespace Legendre21
+/-- 21-state Legendre machine (`legendre_21`, Veljjanoski 2026). -/
+abbrev legendre21 : Machine 21 2 := Machines.legendre21
+theorem halts_legendre21_iff_exists_gap :
+    ConjectureMachines.Halts legendre21 ↔
+      ∃ n : ℕ, 1 ≤ n ∧ ∀ p : ℕ, p.Prime → ¬ (n ^ 2 < p ∧ p < (n + 1) ^ 2) := by sorry
+theorem halts_legendre21_iff_not_legendre :
+    ConjectureMachines.Halts legendre21 ↔ ¬ LegendreConjecture := by sorry
+end Legendre21
+
+namespace Kurepa19
+/-- 19-state Kurepa machine (`kurepa_19`, Veljjanoski 2026). -/
+abbrev kurepa19 : Machine 19 2 := Machines.kurepa19
+theorem halts_kurepa19_iff_exists_dvd :
+    ConjectureMachines.Halts kurepa19 ↔ ∃ n : ℕ, 2 < n ∧ n ∣ leftFactorial n := by sorry
+theorem halts_kurepa19_iff_not_kurepa :
+    ConjectureMachines.Halts kurepa19 ↔ ¬ KurepaConjecture := by sorry
+end Kurepa19
+
+namespace Oppermann22
+/-- 22-state Oppermann machine (`oppermann_22`, Veljjanoski 2026). -/
+abbrev oppermann22 : Machine 22 2 := Machines.oppermann22
+theorem halts_oppermann22_iff_exists_gap :
+    ConjectureMachines.Halts oppermann22 ↔
+      ∃ n : ℕ, 2 ≤ n ∧
+        ((∀ p : ℕ, p.Prime → ¬ (n ^ 2 - n < p ∧ p < n ^ 2)) ∨
+         (∀ p : ℕ, p.Prime → ¬ (n ^ 2 < p ∧ p < n ^ 2 + n))) := by sorry
+theorem halts_oppermann22_iff_not_oppermann :
+    ConjectureMachines.Halts oppermann22 ↔ ¬ OppermannConjecture := by sorry
+end Oppermann22
 
 end ConjectureMachines
